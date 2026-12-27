@@ -1,0 +1,69 @@
+\section{What may transfer to the next task?}
+A learned name changes the cost of searching for a plan. The cardinality theorems assume the compiler can retain prior choices. A finite heuristic with a fixed number of trials may spend all of them on new fragments. Then its observed gain may even be negative. A safe experimental policy retains an incumbent and measures both candidate quality and total search expense.
+
+For independent future tasks one can charge for a whole learning decision by its description. Before sampling, fix the baseline, evaluation rule, and the mapping from a binary prefix-free code to policies. Let $Z_L(X)\in[0,1]$ be bounded normalized improvement on task $X$, with fallback or a fixed rescaling, and let $\ell(L)$ be the code length describing the complete proposed policy, including any data-dependent tuning. Let $\widehat Z_L$ be the mean over $n\ge1$ independent identically distributed tasks. Take $0<\delta<1$, use natural logarithms, and let $X$ have the same law as each sampled task. Then with probability at least $1-\delta$, simultaneously for every coded policy,
+\[
+ \mathbb E Z_L(X)\ \ge\
+ \widehat Z_L-\sqrt{\frac{\ell(L)\log 2+\log(1/\delta)}{2n}} .
+\]
+Indeed the standard one-sided Hoeffding bound for a fixed policy gives failure probability at most $\delta\,2^{-\ell(L)}$. Sum using Kraft's inequality. For an externally frozen standard library one may encode just a self-delimiting update conditional on that library. A claim of positive net benefit over $M$ further uses requires subtracting the one-time update charge divided by $M$ in the same units. This elementary bound can be vacuous for a large dictionary. Repeated timings of one operator do not create independent tasks. No such population inference is drawn from the audit below.
+
+\section{Replaying observed programs}
+\paragraph{Mechanical checks.}
+The directory \texttt{circuitlab} independently compares the tree construction to a relaxation of unrestricted-length binary prelude enumeration over $\mathbb F_2$. For all 37 nonisomorphic rooted trees with at most five edges the Pareto sets for $(s,h,(g_i+e_i)_i)$ coincide, totaling 827 points. Short preludes are enumerated by breadth-first search on XOR masks. Long unobserved dictionaries receive an optimistic setup lower bound equal to the edge count. This relaxation cannot hide a cheaper attainable point. Separately, \texttt{treelab} checks 5,658 budgeted optima against exhaustive center and error choices and tests execution of the emitted programs. These experiments have different scopes. The first probes necessity and the second checks optimization after reduction.
+
+\paragraph{Which programs were recorded?}
+Matrix Compression Compiler 10 (MCC10) is a prototype that records alternative encodings of a matrix and the instructions for decoding them. We use the first 15 matrices in its archived manifest, including a $427\times 1{,}920$ RGB photograph of a flower, a $1{,}797\times64$ matrix of handwritten digits, and an $806\times 4{,}154$ document--term matrix from Python documentation. The original manifest and per-task reports agree on all 15 shapes, listed in \texttt{reuselab/README.md}. We take the runs marked \texttt{macros}, which use the same 48 learned definitions. These bit-routing programs test the library model of Section~\ref{sec:phrases}. We make no assumption of laminar column supports for the recorded matrices.
+
+\paragraph{Observed complementarity.}
+The 47 traces of the 15 compact plans total 348 primitives. Optimal parsing with all 48 phrases available uses 58 tokens, 16 fewer than the recorded 74. The saving is $348-58=290$ over the primitive baseline in Tables~\ref{tab:interaction} and~\ref{tab:cap17}.
+
+Names 10, 11 and 21 expand to $44$, $14$ and $444$, with 21 defined via 10. All four sets in Table~\ref{tab:interaction} include their prerequisites. Adding name 11 saves $98-86=12$ tokens with 10 alone and $123-97=26$ with 10 and 21. Diminishing returns fail even with fixed layouts.
+
+\begin{table}[ht]
+\centering\small
+\begin{tabular}{lrrrr}
+\toprule
+Selected names & 10 & 10,11 & 10,21 & 10,11,21\\
+\midrule
+Shortest length on $14444$ & 3 & 3 & 3 & 2\\
+Tokens saved over all 47 traces & 86 & 98 & 97 & 123\\
+\bottomrule
+\end{tabular}
+\caption{Savings against 348 primitives. The example trace $14444$ occurs four times.}\label{tab:interaction}
+\end{table}
+
+\paragraph{Joint selection.}
+Freeze all error-feasible candidates from the same \texttt{macros} runs. Of 80 noncontrol candidates, 13 on seven matrices beat the old file size. The prior operator remains available without a description charge. Select at most four independently expanded names, each consuming one slot. Require the sum of shortest descriptions of the traces in each new candidate to be at most $K$. Let $V_K$ be the sum of bytes saved against the prior operators after the best eligible choice per matrix. An expanded file never shrinks merely by reparsing it. Only eligibility changes. Enumerating $36{,}457$ active subsets represents all $213{,}053$ subsets of size at most four, after removing 17 names absent in improving candidates. Greedy comparisons keep all ties, including choices that consume a slot without effect.
+
+\begin{figure}[!t]
+\centering\includegraphics[width=.98\linewidth]{curve.pdf}
+\caption{Offline budgets 1--46 on the same 15 cases. Every greedy tie choice loses to joint selection with flat names at caps 6, 9, 10, 11 and 17. The number 17 was selected after seeing the sweep.}\label{fig:sweep}
+\end{figure}
+
+\begin{table}[!t]
+\centering\small
+\begin{tabular}{llrr}
+\toprule
+Selection rule & Names & Fixed-trace saving & $V_{17}$ (bytes)\\
+\midrule
+No extra names & None & 0 & 23,582\\
+Optimal token saving & 13,27,46,49 & 202 & 33,375\\
+Optimal file saving & 10,13,22,37 & 164 & 38,695\\
+All names (larger budget) & 10--57 & 290 & 39,202\\
+\bottomrule
+\end{tabular}
+\caption{Token savings on the 47 fixed traces and file savings after plan selection at cap 17 in Figure~\ref{fig:sweep}. The middle two rows use the same four slots.}\label{tab:cap17}
+\end{table}
+At $K=17$ the unique four-name optimum for fixed traces saves 33,375 bytes after plan selection (Table~\ref{tab:cap17}). The file-optimal dictionary shown brings a smaller file for the flower image within budget, from 22 tokens to 17, saving another 5,827 bytes. On the handwritten digits a candidate moves from 12 tokens to 23, losing 507 bytes in savings. The other 13 contributions stay fixed, for a net improvement of $5{,}827-507=5{,}320$ bytes.
+
+At $K=4$, starting with name 49, adding either 27 or 28 alone leaves $V_4$ at 19,346. Adding both raises it to 25,533. A single alternative for the digit matrix fits as $(27,27),(28),(49)$. These sums weight larger files more heavily than geometric mean ratios do.
+
+\paragraph{Pricing the dependencies.}
+The required-set algorithm of Section~\ref{sec:joint} independently returns the same flat-name optimum at all 46 caps. At cap 17 it retains 5,044 final masks and finds another optimal set $\{13,27,32,33\}$. If the four slots must include every ancestor required by the original recursive definitions, only 40 final masks remain and the optimum falls to 33,375 bytes saved. The two budgets have different units: complete expansions versus rules in a dependency-closed dictionary. They are not byte-matched dictionary storage experiments. The difference vanishes for all tested caps from 22 onward.
+
+\paragraph{Limits of this experiment.}
+This is an in-sample, counterfactual dictionary budget on a frozen menu. It does not measure compilation or native execution time, charge for the lengths of dictionary definitions, or show that a new search would rediscover the listed candidates. The record subset, extraction checks, complete sweep and tie policy are in \texttt{reuselab}.
+
+\paragraph{Formal verification.}
+Lean 4 proofs cover the opening example, circuit characterization, simultaneous optima, coverage and menu results, sharp batch guarantees and confidence bound. For Proposition~\ref{th:dp} and Theorem~\ref{th:compose}, the proofs check optimality and bound table sizes and candidate counts. The running-time analyses, reconstruction procedures and the specific serialization of the tree are paper arguments. See \texttt{FORMALIZATION.md} for the statements. The replay is a separate finite check.

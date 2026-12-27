@@ -1,0 +1,162 @@
+[
+  {
+    "prerequisites": false,
+    "cap": 17,
+    "budget": 4,
+    "bytes_saved": 38695,
+    "names": [
+      13,
+      27,
+      32,
+      33
+    ],
+    "choices": [
+      [
+        "apidocs",
+        "event-delta7x3u4o0",
+        19329
+      ],
+      [
+        "field_a",
+        "event-delta6x2u1o0",
+        17
+      ],
+      [
+        "mri",
+        "L0-64-0.05",
+        1158
+      ],
+      [
+        "ecg",
+        "L0-64-0.05",
+        2254
+      ],
+      [
+        "field_c",
+        "L0-64-0.05",
+        746
+      ],
+      [
+        "flower",
+        "L0-64-0.05",
+        9004
+      ],
+      [
+        "digits",
+        "L0-128-2.0",
+        6187
+      ]
+    ],
+    "support_count_and_max_size": {
+      "flower": [
+        163,
+        4
+      ],
+      "apidocs": [
+        1,
+        0
+      ],
+      "mri": [
+        141,
+        4
+      ],
+      "digits": [
+        329,
+        4
+      ],
+      "ecg": [
+        141,
+        4
+      ],
+      "field_a": [
+        1,
+        0
+      ],
+      "field_c": [
+        141,
+        4
+      ]
+    },
+    "final_states": 5044
+  },
+  {
+    "prerequisites": true,
+    "cap": 17,
+    "budget": 4,
+    "bytes_saved": 33375,
+    "names": [
+      10,
+      13,
+      20,
+      27
+    ],
+    "choices": [
+      [
+        "flower",
+        "L0-32-0.05",
+        3177
+      ],
+      [
+        "apidocs",
+        "event-delta7x3u4o0",
+        19329
+      ],
+      [
+        "field_a",
+        "event-delta6x2u1o0",
+        17
+      ],
+      [
+        "digits",
+        "L0-128-0.05",
+        6694
+      ],
+      [
+        "mri",
+        "L0-64-0.05",
+        1158
+      ],
+      [
+        "ecg",
+        "L0-64-0.05",
+        2254
+      ],
+      [
+        "field_c",
+        "L0-64-0.05",
+        746
+      ]
+    ],
+    "support_count_and_max_size": {
+      "flower": [
+        1,
+        0
+      ],
+      "apidocs": [
+        1,
+        0
+      ],
+      "mri": [
+        11,
+        4
+      ],
+      "digits": [
+        8,
+        4
+      ],
+      "ecg": [
+        11,
+        4
+      ],
+      "field_a": [
+        1,
+        0
+      ],
+      "field_c": [
+        11,
+        4
+      ]
+    },
+    "final_states": 40
+  }
+]

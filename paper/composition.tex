@@ -1,0 +1,42 @@
+\section{Putting both optimizers in one compiler}\label{sec:joint}
+The two kinds of sharing can interact inside a single optimization. Suppose a candidate compiler is given by a finite ordered acyclic grammar. A production emits a sequence of primitive symbols and typed child calls. It contributes a nonnegative cost and nonnegative integer resource counts such as error credits. Costs and counts add over production occurrences. Distinct choices of production may specify different payloads, decoding operations and execution costs. The production choices, including payload references, are retained for reconstruction. A shared header is charged at its first use by an explicit grammar state. Assume expanded lengths, count ranges and the grammar itself are finite and explicit. The grammar may have exponentially many derivations.
+
+\paragraph{Discovering candidates.}
+For a finite menu with total expanded length $N$, it suffices to propose the at most $N(N-1)/2$ distinct within-stream substrings of length at least two across \emph{all} alternatives. Indeed choose an optimal solution breaking ties by removing unused names. Every called name occurs in a selected emission. With recursive binary definitions each actually used descendant also occurs there as a substring. All its binary splits are available by enumerating the substring boundaries, at most $O(N^3)$ split proposals. This argument assumes nonnegative costs, removable unused names, no shortening by names of length one and literal, parameter-free matching. It includes names absent in the original winning programs. Restricting extraction to those winners can lose arbitrarily much: a fallback with no repeated pair may hide the only alternative that benefits from a repeated pair under a cap. A compact grammar need not have polynomially many substrings in its compressed size. With a fixed alphabet and fixed phrase-length cap, all candidate words up to the cap may instead be generated directly. Candidate enumeration does not solve the selection problem.
+
+\Needspace{12\baselineskip}
+\begin{theorem}[Composition across three decisions]\label{th:compose}
+Fix an order of independent tasks and a universe of names with an independent slot budget $k$. For every task allow a fixed-cost fallback and specify a nonnegative integer bound $K$ on tokens (primitive or named), a fixed number of additive resource bounds and an ordered grammar as above. Let $w$ be the maximum number of names whose first-to-last eligible task intervals overlap at a task. The joint minimum over all representations, derivations, parses and libraries can be computed in
+\[
+ (k+1)\,2^w\,\mathrm{poly}(\text{grammar size, expanded dictionary size,
+ task count},\,K,\,\text{resource bounds}).
+\]
+The bound counts arithmetic operations and comparisons at unit cost and is pseudopolynomial in numeric caps. It covers the optimum and backpointers. Writing an expanded plan and program takes additional time depending on their output length. Eligibility may conservatively include all names. Each chosen name may carry a one-time nonnegative additive price.
+\end{theorem}
+\begin{proof}
+For a fixed choice of active names, use a parser whose state is the unconsumed suffix of a call. At the boundary $\varepsilon$, a primitive consumes one symbol for one token. A named call consumes its first symbol for one token and leaves its remaining suffix as the state. In a nonempty state, match and remove its first symbol at zero token cost. A stream separator is a zero-token loop at $\varepsilon$ only. Boundary-to-boundary runs therefore give exactly the valid parses. The number of states is at most $Q=1+\sum_{u\in L}|u|$, where $|u|$ is the expanded length.
+
+Binarize the grammar, placing the cost and resource use of each production on a leaf that emits nothing. Let $M_X(p,q,t,\mathbf r)$ be the least production cost at node $X$ for a run from $p$ to $q$ with exactly $t$ tokens and resource vector $\mathbf r$. Infeasible cells cost $+\infty$. A symbol uses one parser transition. A charge leaf preserves the parser state and consumes no tokens. Choices take pointwise minima. At a concatenation $X=YZ$,
+\[
+ M_X(p,q,t,\mathbf r)=
+ \min_{\substack{u,\;0\le h\le t\\0\le\mathbf a\le\mathbf r}}
+ \bigl\{ M_Y(p,u,h,\mathbf a)+M_Z(u,q,t-h,\mathbf r-\mathbf a)\bigr\}.
+\]
+For example, split the nine-instruction phrase in Section~\ref{sec:reuse} just after \mcccode{E}. A single call uses one token on the left and zero on the right. The intermediate state $u=\mcccode{R -3 W2 R W3}$ tells the right child exactly what remains to be matched. Splitting any valid run at the join gives one of the displayed choices. Conversely, the two witnesses of a finite choice concatenate to a valid run, proving exactness by induction.
+
+With resource caps $d_j$, let $B=(K+1)\prod_j(d_j+1)$. Each node has at most $Q^2B$ entries, each concatenation at most $QB$ splits per entry. Fill each table once in topological order. At the root take $p=q=\varepsilon$, price the tokens and compare with the fallback. Use these task costs in the active-name algorithm of Section~\ref{sec:batch}, charging each selected name at introduction. Backpointers recover the library, plan and program. Any data-dependent validity test must be encoded in the grammar types or checked when preparing the menu.
+\end{proof}
+
+\paragraph{Instantiation on the tree.}
+To describe the program before execution, emit the active incoming-edge instruction of each subtree, its export bit, local signed corrections and child descriptions in order. A distance alone leaves the operand ambiguous. Give each vertex a label $(d_v,s_v)$, where the source $s_v$ is shared by all its rows. Each row records its source even when it has no corrections.
+
+A zero names itself. For $d_v>0$ the descent flag can be set only by a neighbor $u$ with $d_u+1=d_v$ and $s_u=s_v$. Descent reaches the named source at distance $d_v$. The grammar may choose among ties. To impose a fixed priority order $\rho$, require on both orientations of every edge
+\[
+ (d_v,\rho(s_v))\le_{\rm lex}(1+d_u,\rho(s_u)).
+\]
+Following the path to any zero $z$ gives the upper bound $(\dist(v,z),\rho(z))$ on the left. Conversely, the preferred nearest source remains preferred one step toward it, since any better choice there would also improve the choice at $v$.
+
+Keep every feasible transition of Proposition~\ref{th:dp} until the parser has priced it. The more expensive arithmetic choice in Section~\ref{sec:reuse} is precisely what a premature minimum would remove. Branch on the correction count of one row at a time. The source, terminal and count determine the route. Use one state after each child merge, checking the incoming-edge bit against the final export count. There are at most $(H+1)n$ label and source pairs. With the clipped budgets of Section~\ref{sec:dp} these local choices give a polynomial-size acyclic grammar. Theorem~\ref{th:compose} optimizes over this syntax. Theorem~\ref{th:core} preserves the arithmetic and error budgets but gives no bound on the shortest description after normalization.
+
+\paragraph{A second exact implementation for finite menus.}
+A different state is useful for small $k$. Assume that the token price is nondecreasing in length. At each parse position keep the minimum token count for each set of required names of size at most $k$. Union the name mask on every arc, including its prerequisites if charged. Merge each task's alternatives, deleting any requirement for which a subset offers at least its gain. Process tasks by taking pairwise unions of retained masks, adding gains and storing the best score per union. Discard over-budget unions. At the end maximize gross gain minus the one-time fee of the union. The pruning assumes inclusion-monotone fees and no extra benefit from unused names. Monotonicity of union proves that no extension of a discarded branch can help. Unlike explicit enumeration, this method stores only reachable masks. In the worst case all $\sum_{j\le k}\binom{m}{j}$ masks can occur for $m$ names. The accompanying implementation tests this variant, not the full grammar algorithm.

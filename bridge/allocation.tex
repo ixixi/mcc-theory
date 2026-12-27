@@ -1,0 +1,197 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,hyperref}
+\newtheorem{prop}{Proposition}
+\title{From routed records to operators\\ \large Error budgets, header costs, and reusable portfolios}
+\author{Technical supplement to the working draft}
+\date{}
+\begin{document}
+\maketitle
+\noindent
+We connect reversible record programs to lossy linear operators.
+This note collects elementary proofs and a reference solver.
+The fixed-charge model below is specific to a strip format. Its relaxation
+uses classical multiple-choice optimization. We make no priority claim.
+The reference solver is an audit tool. The measured compiler uses a
+different, approximate price search.
+
+\section{Three objects to distinguish}
+Consider a real tensor with an ordered set of contraction axes. Let $A$
+be the matrix obtained by putting the free axes first and reshaping in
+row-major order. This map permutes entries and preserves the Frobenius
+norm. Suppose $L,R$ are orthogonal and $C=LAR^\top$. Each disjoint
+tile $i$ of a partition of $C$ has a finite menu indexed by $j$. A menu
+entry supplies an approximation $C_{ij}$ and a legal record program.
+The encoding is exact on its integer fields. All approximation of
+coefficients is included in $d_{ij}=\|C_i-C_{ij}\|_F^2$. Given choices
+$a_i$, let $B$ be the assembled coefficient matrix and
+$\widehat A=L^\top B R$. This notation separates integer routing,
+coefficient approximation and application to a vector.
+
+\begin{prop}
+In exact arithmetic,
+\[
+ \|A-\widehat A\|_F^2=\sum_i d_{i,a_i},\qquad
+ \|(A-\widehat A)X\|_F\leq \sqrt{\sum_i d_{i,a_i}}\,\|X\|_2 .
+\]
+If $x$ has second moment $I$, then
+$\mathbb E\|(A-\widehat A)x\|_2^2=\sum_i d_{i,a_i}$.
+\end{prop}
+\begin{proof}
+Orthogonal invariance and disjointness give the identity. Apply the
+spectral norm bound to each row times $X$ and sum squares. With
+$E=A-\widehat A$, take the trace of $E\mathbb E[xx^\top]E^\top$.
+\end{proof}
+
+A crop after zero padding can change equality to an upper bound.
+For general reconstruction maps $U,V$, the triangle inequality gives
+$\|A-U B V\|_F\leq \|A-U C V\|_F+\|U\|_2\|V\|_2\|C-B\|_F$.
+Rounding of native accumulation is an additional effect.
+For $A=\mathrm{diag}(1,t)$, $\widehat A=\mathrm{diag}(1,0)$ and
+$x=e_2$, the matrix relative error tends to zero with $t>0$, whereas
+the relative output error is one. Reconstructing a saved matrix and
+testing its product on sample vectors serve distinct purposes.
+
+\paragraph{Link to tensor trains.}
+For a specified variable order, a cut after the first $s$ variables
+flattens a tensor train into a product of two matrices with shared
+dimension $r_s$ by contracting the two sides separately. Every
+approximation with this bond bound therefore has squared error at least
+the sum of squared singular values of the unfolding beyond $r_s$, by
+the best rank approximation theorem. The maximum over cuts remains a
+lower bound. Adding these tails in general would count the same error
+more than once. The order-three tensor
+$e_1^{\otimes3}+t e_2^{\otimes3}$, $0<t<1$, has two rank-one cut tails
+equal to $t^2$ and a rank-one approximation with squared error $t^2$.
+A train is one possible tile menu generator. The record language imposes
+no such constraint. Earlier order-finding results therefore do not imply
+the performance of the record search.
+See I.~V. Oseledets, \emph{Tensor-Train Decomposition},
+SIAM J. Sci. Comput. 33 (2011), \href{https://doi.org/10.1137/090752286}{doi:10.1137/090752286}.
+
+\section{An exact byte ledger}
+Fix the two outer maps, strip height $k$, and a single flattened
+program $p_b$ for each nonzero mode $b$ in a finite set $K$.
+There are $g=\lceil m/k\rceil$ strips. Let $\ell_b$ be the number
+of bytes in the program, and $s_b$ the sum of the bit widths of the
+loaded registers \emph{per lane}. With sixteen lanes the data occupy
+$2s_b$ bytes per record. Let $h_b$ be the index and scale size, either
+two or four bytes, and put $c_b=h_b+2s_b$. A zero tile needs no
+record. Let $H$ contain the fixed header and both maps. In the BITA
+layout the serialized cost is
+\[
+ H+\sum_{b\in S(a)} f_b+\sum_i c_{a_i},
+ \quad f_b=2+\ell_b+2g,\qquad S(a)=\{a_i:a_i\ne 0\}.
+\]
+The two descriptor bytes are the mode and the program length. Every
+strip carries one two-byte count for each active mode, even if the
+count is zero. The last strip is padded. This is a sum of file bytes,
+excluding machine code and compiler state. It does not apply to the
+separate event format.
+
+\begin{prop}[Support enumeration]
+For a fixed distortion limit $D$, minimize the displayed cost subject
+to $\sum_i d_{i,a_i}\leq D$. Enumerate $S\subseteq K$, pay all $f_b$
+in $S$, and solve the additive multiple-choice problem with available
+modes $S\cup\{0\}$ per tile. Unavailable local options remain forbidden.
+The minimum over these subproblems is the original optimum.
+\end{prop}
+\begin{proof}
+Every feasible assignment occurs for its exact support with its actual
+cost. In any larger support the extra charges are nonnegative. These
+two inequalities prove equality, even if a subproblem leaves modes unused.
+\end{proof}
+For ten nonzero modes there are 1024 masks. One can further enumerate
+a finite choice of global routes for each mode, charging the chosen
+descriptor once. Independent region-specific routes with the same mode
+number would require a different format.
+
+\section{An additive certificate at a price breakpoint}
+Fix one feasible support and write $c_{ij}$ for local record costs.
+For any $\lambda\geq0$ define
+\[
+ B(\lambda)=H+\sum_{b\in S}f_b-\lambda D+
+          \sum_i\min_j(c_{ij}+\lambda d_{ij}).
+\]
+This lower bounds the paid-support optimum by substituting any
+feasible assignment. At each tile, among the minimizers choose one
+of largest distortion and one of smallest distortion.
+
+\begin{prop}[One switching tile]
+For rational inputs there is a nonnegative rational price at which
+either a feasible minimum-cost assignment is attained at price zero,
+or the largest and smallest minimizing total distortions straddle
+$D$. In the latter case start with all largest-distortion minimizers
+and switch one differing tile at a time toward the smallest ones,
+stopping at the first feasible assignment. Its paid cost is at most
+$B(\lambda)$ plus the cost difference of the last switch. If the
+initial assignment is feasible the gap is zero at that breakpoint.
+\end{prop}
+\begin{proof}
+For prices $u<v$ and minimizing choices $a,b$ at these prices,
+adding their two optimality inequalities gives
+$(v-u)(d_a-d_b)\geq0$ on each tile. The total distortion steps down
+only at intersections of finitely many lines. Eventually the
+minimum distortion is attained. At the first feasible breakpoint the
+choices on both adjacent intervals minimize by continuity. This proves
+the straddling property. Breakpoints of distinct slopes are rational.
+Every switch preserves optimality at that price. With achieved
+distortion $D'$, paid cost minus $B(\lambda)$ equals
+$\lambda(D-D')$. The last switch reduced distortion by at least that
+slack, and increased cost by the price times its distortion decrease.
+At price zero choose the least-distortion cost minimizers.
+\end{proof}
+The constant is sharp as a supremum. One tile with $(c,d)=(0,1)$
+or $(1,0)$ and $D=1-\eta$, $0<\eta<1$, has integral optimum one and
+best price bound $\eta$, ignoring a common constant. Taking the
+smallest paid feasible cost and the smallest lower bound at the
+selected prices over feasible supports gives a global interval.
+Its width is bounded by the last switch for a support attaining that
+smallest bound. Finite price bisection without tie splitting does not
+inherit this conclusion. For $n$ copies of the same tile and $D=n-1$,
+moving all ties together can spend $n$ units instead of one.
+
+\paragraph{An implementable audit.}
+For each mask, enumerate zero and all nonnegative pairwise intersections
+of the tile lines, taking the first price whose least-distortion
+minimizers are feasible. Skip infeasible masks. This naive method uses
+$O(2^{|K|}N^2 q^3)$ arithmetic operations apart from sorting for $N$
+tiles with at most $q$ options each. It avoids assuming that a single
+global multiplier recovers an integral optimum. The accompanying
+exact-rational tests compare the interval to exhaustive enumeration.
+These results concern a finite menu of measured distortions.
+They do not certify the numerical fitting heuristic or the CPU cost
+model.
+
+\section{What a library can guarantee}
+For a fixed set of tasks $i$ with nonnegative weights $w_i$, consider
+independently executable complete candidates. Let $a_{ip}\geq0$ be a
+precomputed improvement over a fixed baseline and set it to zero for
+an infeasible transfer. Define
+$F(S)=\sum_i w_i\max(\{0\}\cup\{a_{ip}:p\in S\})$.
+\begin{prop}
+Under a cardinality budget $k\geq1$, greedy marginal selection gives
+at least $[1-(1-1/k)^k]$ times the maximum value.
+\end{prop}
+\begin{proof}
+For a task the marginal gain of $p$ is its improvement minus the
+current maximum, clipped below at zero. It decreases as $S$ grows.
+Thus the optimum minus the current value is at most the sum of at
+most $k$ single marginal gains. Greedy removes at least $1/k$ of the
+remaining gap at every step. Iterate from the empty set, padding with
+null choices if necessary.
+\end{proof}
+This is the standard monotone submodular argument of Nemhauser,
+Wolsey and Fisher (1978). For a library of partial instructions the
+hypothesis can fail. Use two 32-bit fields, macros
+$a=(\texttt{read32},\texttt{take0})$ and
+$b=(\texttt{read16},\texttt{take0},\texttt{read16},\texttt{take0})$,
+and award value one only to the exact concatenated route $ab$.
+A single macro type plus primitives cannot realize that route in
+two tokens. The joint gain is one and both individual gains vanish.
+Here each macro is a flat callable sequence with no implicit callable
+submacros. The route-specific cost rules out applying the portfolio
+proof to arbitrary compositional gains. A bounded randomized search
+may also spend trials on unhelpful additions. The experimental online
+update uses frequency and recency, without a greedy guarantee.
+\end{document}

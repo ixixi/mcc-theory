@@ -1,0 +1,4 @@
+exhaustive total 15380929 accepted 9823370
+transfers from A 5 count 1101274
+transfers from A 6 count 3568130
+transfers from A 7 count 5153966

@@ -1,0 +1,125 @@
+\begin{corollary}[Rank plus sparse corrections]\label{cor:rank}
+For the matrix $P$ with rows $p_{v_i}$ and \emph{without} the common column, a rank-at-most-$s$ matrix with at most $r_i$ mismatches per row exists exactly when $s$ vertices suffice to hit the balls that avoid $o$. For any weights $w_i\ge0$,
+\[
+ \min_{\rank Q\le s}\sum_i w_i\,\nnz(P_i-Q_i)
+     =\min_{|C|\le s}\sum_i w_i\,d_i(C).
+\]
+\end{corollary}
+\begin{proof}
+Apply Lemma~\ref{lem:hit} to the rows of $Q$. Conversely, copy the path vector of a nearest center for each row, allowing the zero vector at the root. The copied vectors span a space of dimension at most $s$ and their mismatch counts are $d_i(C)$. For the weighted statement, take the actual row errors of each $Q$ as radii in the first direction and use the same copies in the reverse direction.
+\end{proof}
+
+\begin{theorem}[Simultaneous min--max theorem]\label{th:dual}
+Fix $g_i,e_i$ for every row in the two-stage model with the common input. Write $s_*$ and $h_*$ for the separate minima of the number of exports and the number of shared gates. Put $L(J)=|\bigcup_{i\in J}[o,v_i]|-\sum_{i\in J}r_i$. Then
+\[
+ s_*=\max_{P\ \mathrm{packed}} |P|,\qquad
+ h_*=\max_{J\ \mathrm{packed}}L(J)=\max_{J\ \mathrm{arbitrary}}L(J).
+\]
+Both maxima allow the empty set. The maximizers $P$ and $J$ can be chosen with $J\subseteq P$ so that the tops $C$ of the balls in $P$ satisfy
+$|C|=s_*$ and $|U(C)|=h_*$, and meet all row bounds. Thus a circuit exists for the pair $(s,h)$ exactly when $s\ge s_*$ and $h\ge h_*$. The same choices work over every field.
+\end{theorem}
+\begin{proof}
+Every packing and every row set yield the respective lower bounds by the necessity proof of Theorem~\ref{th:core}. Run the deepest-top selection on the given balls. This construction uses only the tree and the radii. It gives a packing $P$ and a cover by its $|P|$ distinct tops together with the root. Retaining the rows of maximal tops gives $J\subseteq P$ with $|U(C)|=L(J)$. Since $J$ is itself packed, the circuit constructed from $C$ attains both lower bounds and proves both formulas.
+\end{proof}
+
+The choice of maximizing rows matters. On a path, place rows at depths $2,3,4$ with respective radii $1,0,0$. Naming rows by depth, $P=\{2,4\}$ and $J=\{4\}$ maximize the two bounds. Yet the tops at depths $1$ and $4$ miss the radius-zero ball at $3$. The deepest-top rule selects $P=\{3,4\}$ instead.
+
+\begin{figure}[htbp]
+\centering
+\begin{minipage}[c]{.55\linewidth}
+\centering
+\setlength{\unitlength}{1pt}
+\begin{picture}(240,95)
+\color{ink}\thicklines
+\put(12,47){\line(1,0){90}}
+\put(102,47){\line(4,3){36}}
+\put(102,47){\line(4,-3){36}}
+\put(138,74){\line(1,0){45}}
+\put(138,20){\line(1,0){45}}
+\thinlines
+\put(183,74){\line(1,0){45}}
+\put(183,20){\line(1,0){45}}
+\put(12,47){\circle*{4}}\put(12,35){\makebox(0,0){$o$}}
+\put(138,74){\circle*{4}}\put(138,86){\makebox(0,0){$u$}}
+\put(138,20){\circle*{4}}\put(138,8){\makebox(0,0){$w$}}
+\put(102,47){\color{white}\circle*{10}}\put(102,47){\circle{10}}
+\put(102,32){\makebox(0,0){$v$}}
+\put(228,74){\color{white}\circle*{10}}\put(228,74){\circle{10}}
+\put(228,88){\makebox(0,0){$x$}}
+\put(228,20){\color{white}\circle*{10}}\put(228,20){\circle{10}}
+\put(228,6){\makebox(0,0){$y$}}
+\color{accent}
+\put(57,47){\makebox(0,0){\rule{7pt}{7pt}}}\put(57,35){\makebox(0,0){$a$}}
+\put(183,74){\makebox(0,0){\rule{7pt}{7pt}}}\put(183,86){\makebox(0,0){$b$}}
+\put(183,20){\makebox(0,0){\rule{7pt}{7pt}}}\put(183,8){\makebox(0,0){$c$}}
+\end{picture}
+\end{minipage}\hfill
+\begin{minipage}[c]{.42\linewidth}
+\small
+\begin{tabular}{@{}ll@{}}
+Packed rows & $P=\{v,x,y\}$\\
+Exported vertices & $C=\{a,b,c\}$\\
+Rows for work & $J=\{x,y\}$\\[3pt]
+Exports & $s_*=3$\\
+Shared gates & $h_*=8-2=6$
+\end{tabular}
+\end{minipage}
+\caption{Two certificates on one tree. Each circled terminal has radius one. The balls are disjoint and their tops are the three squares. The paths to $x$ and $y$ already contain all eight edges. Including $v$ in the work bound would subtract one more unit without adding an edge, giving $L(P)=5$ while $L(J)=6$.}
+\label{fig:certificates}
+\end{figure}
+
+\paragraph{A separation.}
+For the $n$ prefixes of $x_0,\ldots,x_{n-1}$, exact computation with zero exports costs $\binom n2$ gates by (2). With $n-2$ exports, scan through the first $n-1$ prefixes and use one final private addition. The total $n-1$ is optimal by the last output alone. In an interface with $n$ base words and one extra word per export, size-first forces zero exports. At unit price per word and gate its cost divided by the joint optimum is at least $(n+\binom n2)/(3n-3)$ for $n\ge2$. This diverges. A format that can regenerate implicit exports for free need not exhibit this gap.
+
+\section{Compiling the optimal representation}\label{sec:dp}
+Fix the tree and terminal list. Consider a fixed base charge, one fixed-width descriptor per exported vertex, and a correction count per row in a fixed field. Traversal order, tie breaking and correction signs are implicit. A runtime may materialize this schedule once. For $a,b,w_i\ge0$ optimize
+\[
+ \min\ a|C|+b|U(C)|+\sum_i w_i g_i,\qquad
+ |C|\le s,\quad \sum_i e_i\le D,\quad g_i+e_i\ge d_i(C).                 \tag{3}
+\]
+Equation (3) optimizes this slot and gate ledger even against arbitrary prelude forms charged the same slot price. It is not a lower bound on bits for variable-length encodings. The term $b|U|$ counts per-input work. Program construction cost is separate.
+
+\begin{proposition}[Distance labels]\label{th:dp}
+Let $n=|V(T)|$, $H$ be the height and $m$ the number of rows. Given local cost tables, the dynamic program computes the optimum in (3) and stores backpointers in
+$O(n(H+1)(s+1)^2(D+1)^2)$ arithmetic operations and comparisons. Writing the descriptors and expanded circuit takes additional time.
+\end{proposition}
+\begin{proof}
+Label each vertex $v$ by an integer $d_v\in[0,H]$, with $d_o=0$. Adjacent labels must differ by at most one. Every vertex with a positive label must have a neighbor one step lower. These are exactly distances to the zero set. Descent reaches a zero in $d_v$ steps, and the edge inequalities rule out a shorter path. The nonroot zeros are the exports.
+
+\emph{Local costs.} Let $L_v(d,t)$ be the minimum private cost for the $m_v$ rows at $v$ with label $d$ and exactly $t$ useful error credits. Start each row at $d$ private operations. Each credit removes one operation worth $w_i$, up to $d$ times per row. Take the $t$ largest savings from the weights repeated $d$ times each, using prefix sums after sorting. Only $0\le t\le\min(D,d\,m_v)$ is needed.
+
+\emph{State.} After processing the first $j$ children, write
+\[
+ F^j_{v,p,d}(c,t,f)
+ \qquad
+ \begin{array}{ll}
+ p,d & \text{parent and current labels},\\
+ c,t & \text{exports and credits used so far},\\
+ f   & \text{whether the descent condition at }v\text{ is met}.
+ \end{array}
+\]
+The value is the minimum cost for this state. Allow $|p-d|\le1$ off the root and only $(p,d)=(\bot,0)$ at the root. Write $[\,\cdot\,]$ for an indicator. Initialize with $z=[v\ne o\ \text{and}\ d=0]$ and
+\[
+ F^0_{v,p,d}\bigl(z,t,[d=0\ \text{or}\ p=d-1]\bigr)=L_v(d,t)+az.
+\]
+All unfilled cells cost $+\infty$. A positive leaf must rely on its parent for descent. At an internal vertex a later child can still supply the missing step.
+
+\emph{Merge.} Write $F$ without a superscript for the completed table. For the next child $u$ with label $\delta$, $|\delta-d|\le1$, take the minimum over contributions
+\[
+ F^{j+1}_{v,p,d}\bigl(c+c',t+t',f\lor[\delta+1=d]\bigr)
+ \ \xleftarrow{\min}\ F^j_{v,p,d}(c,t,f)+F_{u,d,\delta}(c',t',1)+b[c'>0].
+\]
+The child has seen all its neighbors, so its flag must be one. Its incoming edge belongs to $U(C)$ exactly when $c'>0$. Discard counts above $s,D$. Equal states admit the same continuations, so a cheapest witness per state suffices. Minimize $F_{o,\bot,0}(c,t,1)$ over the allowed counts.
+
+For each $d$ there are at most three parent labels and three child labels. Each of the $n-1$ merges tries at most a constant times $(s+1)^2(D+1)^2$ pairs per $d$. Initialization from the given local tables fits the same bound. Storing the minimizing choices allows traceback, and Theorem~\ref{th:core} gives the circuit. One may clip $s$ to $n-1$ and $D$ to $mH$.
+\end{proof}
+
+\paragraph{Near-laminar matrices.}
+For a binary matrix with a common column delete some other columns to obtain a laminar core. Join intersecting incomparable supports in a conflict graph. The deleted set must cover every edge, so branching on one endpoint of an uncovered edge tests deletion budget $q$ in $2^q$ times polynomial work. Let $t_i$ count the ones deleted in row $i$. At the same export and total error caps, let $J_A,J_T$ be the optimal slot and gate costs for the full matrix and core, excluding base files. Then
+\[
+                  J_T\le J_A\le J_T+\sum_i w_i t_i .
+\]
+For the first inequality set deleted inputs to zero. For the second restore the missing terms by at most $t_i$ private additions per row. A real file must carry the deleted data and column map. This gives a computable additive certificate even for an imperfect match.
+
+\paragraph{Numerical boundary.}
+On binary real output matrices total mismatch count equals squared Frobenius error. For unrestricted real approximation this fails. Targets $x_0+x_1$ and $x_0+x_1+x_2$ can share the single export $x_0+x_1+x_2/2$ with two prelude gates and no private gates. Total squared error is $1/2$, whereas any binary result at those budgets has at least one mismatch. For a real task close to a fitted binary core $T$, the triangle inequality gives $\|A-\widehat T\|_F\le\rho+\sqrt D$ when $\|A-T\|_F\le\rho$. This yields a feasible design without certifying a continuous optimum.

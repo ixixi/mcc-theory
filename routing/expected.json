@@ -1,0 +1,56 @@
+{
+  "M49": {
+    "allow_padding": 35278555,
+    "alternating": [
+      3,
+      4,
+      5,
+      7,
+      8,
+      9
+    ],
+    "full": 9823370,
+    "full_by_case": [
+      5153966,
+      1101274,
+      3568130
+    ],
+    "peak_states": 543,
+    "universe": 15380929
+  },
+  "common_example": {
+    "first_shortest": [
+      16,
+      32,
+      -1,
+      -1,
+      -2,
+      -1,
+      -2,
+      -2,
+      -2,
+      -2
+    ],
+    "seen": 1262,
+    "shortest_tight": [
+      8,
+      32,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1
+    ],
+    "tight_seen": 1538
+  },
+  "small": {
+    "accepted": 2028,
+    "queries": 6036,
+    "schemas_tested": 75934,
+    "traces": 1328
+  }
+}

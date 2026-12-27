@@ -1,0 +1,193 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,microtype,booktabs}
+\usepackage[margin=28mm,headheight=15pt,headsep=6mm]{geometry}
+\usepackage{xcolor,fancyhdr}
+\definecolor{ink}{HTML}{173957}
+\definecolor{accent}{HTML}{006956}
+\usepackage[colorlinks=true,linkcolor=accent,citecolor=accent,urlcolor=accent,pdftitle={Transfer domains of bit-routing programs}]{hyperref}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\sffamily\color{ink}TRANSFER DOMAINS OF BIT-ROUTING PROGRAMS}
+\fancyhead[R]{\small\sffamily\color{accent}WORKING DRAFT}
+\fancyfoot[C]{\small\sffamily\thepage}
+\setlength{\parskip}{.2em}\setlength{\parindent}{1.1em}
+\setlength{\emergencystretch}{2em}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newcommand{\rd}[1]{\mathsf{R}_{#1}}
+\newcommand{\tk}[1]{\mathsf{T}_{#1}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\dom}{\mathcal{D}}
+\newcommand{\tr}{\tau}
+\newcommand{\supply}{\mathcal{A}}
+\begin{document}
+\thispagestyle{plain}
+\noindent{\small\sffamily\bfseries\color{accent} MATHEMATICAL FOUNDATIONS \hfill WORKING DRAFT \quad 27 DEC 2026}
+\par\vspace{5mm}
+\noindent{\LARGE\sffamily\bfseries\color{ink}Transfer domains of bit-routing programs\par}
+\noindent{\large\sffamily Trace geometry, exact enumeration and simultaneous synthesis}
+\par\vspace{3mm}
+\begin{abstract}
+A layout program may route both equal-width quantized weights and alternating addresses and values. We ask which width vectors admit the same register instructions. In a model that consumes the smaller of the current word remainder and the current field demand, each execution has a forest of transfers. Its trace domain is affinely isomorphic over the integers to a product of positive composition polytopes, clipped by field bounds. We obtain a counting formula per trace. Some two-register programs require exponentially many convex pieces, yet a dynamic program counts all compatible schemas in polynomial time for fixed register count and bounded word size. A second algorithm finds a shortest common program for a fixed number of schemas. For an eleven-instruction macro extracted from a matrix compressor, exactly $9{,}823{,}370$ of $15{,}380{,}929$ capped eight-field schemas of total width forty are accepted. We prove the storage--instruction Pareto frontier for two observed schemas.
+\end{abstract}
+
+\section{The transfer question}
+
+Consider eight 5-bit integers or four alternating pairs of 7-bit and 3-bit integers. The first schema can represent quantized coefficients. The second can represent column increments interleaved with multiplicities. A single instruction sequence can serve both schemas and fail on their componentwise midpoint, four pairs of widths 6 and 4.
+
+We study instructions with late-bound field widths. An instruction selects a live register position. The register identity, number of bits consumed and numeric shifts and masks are resolved at specialization. This matters when a compressor applies instructions mined on prior data to a new record type. Three costs must be distinguished: the number of search tokens, the size of the stored record and the work of the specialized decoder.
+
+Our results concern a model extracted from the MCC10 prototype. We give direct proofs, including for the elementary counting and finite-state tools used below. Claims of priority require separate literature review.
+
+\section{A consumptive register model}
+
+Fix a finite nonempty alphabet $\supply$ of positive integral word capacities, a register bound $R\ge1$, a field count $d\ge1$ and a width bound $U\ge1$. A schema is $w\in\{1,\dots,U\}^d$. A program begins with no registers and an empty output record. Fields fill in order, least significant bit first. Registers have persistent identities in read order even though their slot numbers change.
+
+\begin{definition}[Machine]
+The instruction $\rd c$ for $c\in\supply$ appends a fresh register of $c$ bits, failing if the list already has $R$ entries. The instruction $\tk j$ selects the live register at zero-based slot $j$, failing if absent. For remaining capacity $a$ and open field demand $b$, it transfers $t=\min(a,b)$ low remaining bits in order to the next $t$ free positions of that field. It deletes the register if $a=t$, compacting subsequent slots, and advances to the next field if $b=t$. Both events occur at equality.
+
+All instructions fail after the last field has closed. A program $P$ accepts $w$ if it finishes with all fields closed and each read register touched by a take. Unconsumed bits of touched registers are permitted. A \emph{tight} execution leaves no live register.
+\end{definition}
+
+Write $r,m$ for the numbers of reads and takes, $c_h$ for the capacity of register $h$ and $B=\sum_h c_h$. The accepted set is $\dom_U(P,d)$. Its tight subset is the intersection with $\sum_i w_i=B$ by conservation of bits. The real relaxation allows positive real field widths and transfer quantities under the same minimum rule.
+
+In MCC10, $\supply=\{8,16,32\}$, $R=6$, $U=32$ and the flat program length is bounded by 128. We let the length vary for asymptotic results. Each vector lane uses the same routing. A macro is a pair of previously defined names, beginning with primitive names. Acceptance of a macro refers to its finite expansion from a specified state.
+
+\begin{lemma}[Inverse layout]
+For an accepted integer schema there is an injection from the labeled output bit positions into the $B$ physical bit positions. Writing every desired output bit to its assigned position and zeroing unused positions gives an encoder $E$ with decoder $D$ satisfying $DE=I$. The map $ED$ zeroes precisely the unused positions.
+\end{lemma}
+\begin{proof}
+Each take matches two intervals of equal positive length. Register and field consumption are monotone, so no source or destination bit is used twice. Termination fills the entire output. The claims follow on each coordinate.
+\end{proof}
+
+\section{Trace geometry}
+
+A trace $\tr$ records the field index, register identity and two completion flags of each take, omitting the amount transferred. A trace is structurally admissible when executing the flags respects the live-slot bound, reaches the indicated register and current field, closes at least one endpoint at each take, touches all read registers and finishes the last field at the last operation. This is a combinatorial check before assigning positive lengths.
+
+Form a bipartite graph with registers and fields as vertices and one edge per take. Write $s_h$ for register degree and $\delta_h=1$ if register $h$ survives, $0$ otherwise. Put $u=\sum_h\delta_h$. A \emph{tie} closes both endpoints. Write
+$\Delta_a^+(c)=\{x\in\R_{>0}^a:\sum_j x_j=c\}$.
+
+\begin{theorem}[Forest and integer trace chart]\label{thm:forest}
+For a structurally admissible trace with $b$ ties the following hold.
+\begin{enumerate}
+\item The graph is a forest. Each component contains exactly one mark, either a tie edge or a surviving register. In particular $m=d+r-u-b$.
+\item Form $X_\tr=\prod_h\Delta_{s_h+\delta_h}^+(c_h)$. Label coordinates by incident edges in transfer order, followed by one slack coordinate for each survivor. The map
+\[
+ F_\tr(x)_i=\sum_{e\ni i}x_e
+\]
+is a bijection onto the uncapped real widths realizing $\tr$. Its inverse is affine with integer coefficients and constants. The same correspondence holds on restricting to $F_\tr(x)_i\le U$ and to integer points.
+\item Without an upper field bound the number of compatible integer vectors realizing this trace is
+\[
+ N_\tr=\prod_h\binom{c_h-1}{s_h+\delta_h-1},
+\]
+where impossible choices contribute zero. The uncapped real chart has dimension $d-b$.
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+At each take at least one endpoint cannot appear later. A cycle would have an earliest edge with later incidence at both endpoints. This also excludes parallel edges. In a tree component with $v$ vertices, $u'$ survivors and $b'$ ties, counting closures gives $v-u'=(v-1)+b'$, proving the mark assertion. Counting all closures gives the formula for $m$.
+
+Every realizing execution provides positive transfer amounts and survivor residuals in the product. Conversely, given a product point, define the field widths by the displayed sums. Immediately before edge $e$ the selected register has $x_e$ plus its later amounts and any terminal slack. The field needs $x_e$ plus its later amounts. Strict positivity and structural admissibility make these equal to $x_e$ precisely at flagged endpoints. At least one equality holds. The minimum rule thus transfers $x_e$ with exactly the prescribed flags. Induction gives the entire trace.
+
+For the inverse, start from capacities and field widths. At each step the remaining amount at a flagged endpoint equals $x_e$. Take that residual, choosing either endpoint at a tie, and subtract it from both residuals. Survivor residuals give the slacks. The affine inverse uses only integer constants and additions and subtractions. Thus integrality goes both ways. Field caps simply clip the product.
+
+For positive integers summing to $c_h$ in $s_h+\delta_h$ parts, choose the breaks among the $c_h-1$ internal gaps. Independence gives the product. The dimension is $\sum_h(s_h+\delta_h-1)=m+u-r=d-b$. An integer chart may be empty even when its real counterpart is nonempty.
+\end{proof}
+
+\begin{corollary}[Local transfer certificate]
+The accepted set is a disjoint union of integer points in trace charts. Two widths in one chart admit the same trace along their entire real segment. In the uncapped chart, sufficiently small perturbations $\eta$ preserve its trace exactly when $\sum_{i\in C}\eta_i=0$ for each tie-marked component $C$, summing over its fields.
+\end{corollary}
+\begin{proof}
+Determinism gives disjointness and the product is convex. Each tie-marked component has no slack, so the total field width equals the sum of its capacities. These $b$ equalities have disjoint nonempty supports. The dimension formula shows they characterize the affine hull, in which the uncapped chart is relatively open.
+\end{proof}
+
+\section{Counting without listing traces}
+
+\begin{theorem}[Schema counting]
+Let $L$ be the flat length, $C=\max\supply$ and $S=\sum_{\ell=0}^R (2C)^\ell$. For fixed $R$ the cardinalities of $\dom_U(P,d)$ and its tight subset can be computed with
+\[
+ O\bigl(L(d+1)US(1+\min(C,U))\bigr)
+\]
+integer operations and $O((d+1)US)$ counters. For fixed word and register bounds one may replace $U$ by $\min(U,LC)$, so the algorithm is polynomial in the flat input length for feasible field counts.
+\end{theorem}
+\begin{proof}
+Track $f$ closed fields, the amount $0\le z<U$ already assigned to the unfinished field and the ordered list of remaining capacities with one touched bit per live register. The start state $(0,0,())$ has mass one. A state with $f=d$ makes no further transitions. Reads append an untouched register if permitted. For a legal take with selected remainder $a$, branch over $1\le t\le\min(a,U-z)$. Consume $t$ bits, deleting the register if exhausted and otherwise marking it touched. For each $t$ one successor closes the field with width $z+t$, replacing $(f,z)$ by $(f+1,0)$. There is one additional successor keeping the field open precisely when $t=a$ and $z+t<U$. It has pair $(f,z+t)$. Add incoming mass to every successor and merge equal states.
+
+Accept after the last operation with $f=d$, $z=0$ and every live register touched. Tightness additionally requires an empty list. Each accepting path specifies the field widths on closure. If a field stays open the register has been exhausted, so the residual argument of Theorem~\ref{thm:forest} proves the minimum rule. Each accepted schema has exactly one path by determinism. The state determines all future constraints, justifying merging.
+
+There are at most $(d+1)US$ states per layer and at most $\min(C,U)+1$ successors. Two layers suffice. Counters have $O(1+L\log(1+\min(C,U)))$ bits by the branching bound. Every feasible field fits in $LC$ bits and $d\le L$ is necessary. With variable binary-encoded capacities the displayed bound can be pseudopolynomial.
+\end{proof}
+
+Multiplying each closure transition by $g_{f+1}(z+t)$ computes the sum of $\prod_i g_i(w_i)$ over compatible schemas, by distributivity along paths. Independent field-width laws then give a transfer probability under the specified distribution.
+
+\section{Simultaneous synthesis}
+
+Given profiles $w^{(1)},\ldots,w^{(k)}$, seek a single program accepted by each. Even the slot indices can resolve to different register identities.
+
+\begin{theorem}[Product search]
+Put $n_j=\sum_i w_i^{(j)}$. There is an acyclic search graph with at most
+\[
+ V=\prod_{j=1}^k\left((n_j+1)\sum_{\ell=0}^R(|\supply|C)^\ell\right)
+\]
+vertices, each with at most $|\supply|+R$ primitive successors. Shortest paths minimize any additive transition cost plus terminal cost. The algorithm is polynomial for fixed $k,R,\supply$ and bounded or unary field widths.
+\end{theorem}
+\begin{proof}
+In each profile track the cumulative output bits and the ordered list of pairs (original capacity, remaining capacity). A prefix table determines the field and its remaining demand. A live word is touched exactly when its residual is less than its original capacity. Retain a common transition if legal in every profile. Terminal states require completion and absence of untouched registers everywhere. Tightness can be imposed separately. Counting possible lists gives the bound. Every path from the empty state to such a terminal spells a common program and conversely. Lexicographically order vertices by total output bits then total live-list length. A take increases the first and a read preserves the first while increasing the second. Minimizing over predecessors in this order solves the problem by induction.
+\end{proof}
+
+Local shift and mask charges can be assigned from the recorded offsets. Actual latency depends on the entire specialized code and hardware. A stricter length constraint can be imposed by adding a length counter. Every accepted program already has length at most $2\min_j n_j$ since each read requires a distinct first take and each take moves at least one bit.
+
+\begin{proposition}[Macro closure]
+Add a shortcut edge for each legal macro expansion. Charging its summed primitive cost leaves the minimum unchanged. Charging one per primitive or shortcut minimizes search tokens. For $H$ pair definitions, partial macro transition maps can be tabulated using $O(HV)$ entries and lookups after primitive transitions are known.
+\end{proposition}
+\begin{proof}
+Expanding shortcuts preserves endpoints and summed costs. Under unit token costs paths correspond to legal token strings. Each shortcut increases the same strict order. For every pair, follow the first child's partial map then the second, propagating failure. Induction in dictionary order proves the table claim.
+\end{proof}
+
+\section{A forty-bit witness}\label{sec:case}
+
+The following sequence $M$ expands instruction 49 of the frozen MCC10 dictionary:
+\[
+ \rd{32}\ \tk0\ \rd8\ \tk1\ \tk0\ \tk0\ \tk0\ \tk1\ \tk0\ \tk0\ \tk0.
+\]
+Its two reads are called $A,B$. The development trace used it on $(5,5)^4$, where the power denotes concatenation. A sparse document candidate used it on $(7,3)^4$. The case concerns a whole record, beginning with empty slots. The file \texttt{specimen.json} records the actual hierarchy and the provenance hashes.
+
+\begin{proposition}[Exact spectrum]
+For eight fields of widths at most 32 and total 40, $M$ accepts exactly $9{,}823{,}370$ out of $15{,}380{,}929$ schemas.
+\end{proposition}
+\begin{proof}
+Both words must survive through the start of take 6, which needs slot 1. The first exhaustion occurs on take 6 ($B$), 7 ($A$) or 8 ($A$). The final take exhausts the other word. Nine takes fill eight fields, hence the first exhaustion leaves its field open and all other takes close fields. These are three structurally admissible traces. The number $s$ of takes from $A$ is respectively $7,5,6$. Theorem~\ref{thm:forest} gives the count
+\[
+ \sum_{s\in\{7,5,6\}}\left[\binom{31}{s-1}\binom{7}{8-s}-1\right].
+\]
+Only the split field can exceed 32. If it does it has width 33 and the seven unsplit fields have width one. This occurs once per trace by assigning every unsplit edge one bit and using both positive remainders on the split field. Similarly the total universe has size $\binom{39}{7}-8$.
+\end{proof}
+
+\begin{proposition}[Exponential nonconvexity]
+In the fixed alphabet $\{8,16,32\}$, with two registers and field cap 32, any union of convex sets whose integer points agree with the tight domain of $M^q$ on $8q$ fields requires at least $2^q$ members.
+\end{proposition}
+\begin{proof}
+For $(a,10-a)^4$ with $a=5,6,7$ the remainders of $A,B$ after five takes are $(22-2a,a-2)$: indeed $A$ has supplied $3a+(10-a)$ bits and $B$ has supplied $10-a$. For $a=5$, take 6 consumes three bits of $B$ and take 7 completes that field from $A$. The final takes consume $5,5$ from $A$. For $a=7$, take 6 consumes three bits of $B$, take 7 consumes seven of $A$, then takes 8 and 9 use one and two bits of $A,B$ respectively. For $a=6$, takes 6, 7 and 8 empty both words and finish the record, so take 9 has no source.
+
+Concatenate $q$ blocks independently choosing $a=5$ or $7$. Each block restores empty slots on a field boundary. The midpoint of two distinct such vectors is integral and fails in their first differing block, before the next read. No convex member can contain both endpoints. The same lower bound holds for the domain allowing slack.
+\end{proof}
+
+\begin{proposition}[Two-profile frontier]
+For $(5,5)^4$ and $(7,3)^4$, capacities $\{8,16,32\}$ and at least two slots, the nondominated pairs (read bits, primitive length) are $(40,11)$ and $(48,10)$.
+\end{proposition}
+\begin{proof}
+At least two reads and eight takes are necessary. Forty bits with two reads forces capacities 32 and 8. Eight takes on the uniform profile would assign whole fields of size five to each word, impossible without slack. The sequence $M$ realizes $(40,11)$. For $(48,10)$ read 16 then 32 and take slots $0,0,1,0,1,1,1,1$. The first word supplies fields 1, 2 and 4, totaling 15 or 13 bits. It stays live. The second supplies the remaining 25 or 27. Every read total is a multiple of eight, proving completeness.
+\end{proof}
+
+\section{Numerical scope and verification}
+Routing preserves the codes passed to the decoder. If these decode to a matrix $\widehat A$ and exact arithmetic is used, the induced product discrepancy satisfies
+$\|(A-\widehat A)x\|_2\le\|A-\widehat A\|_F\|x\|_2$
+by rowwise Cauchy--Schwarz. A relative output guarantee for every input does not follow. For $A=\operatorname{diag}(1,\epsilon)$ and $\widehat A=\operatorname{diag}(1,0)$ the relative Frobenius error tends to zero while the relative product error on the second basis vector equals one. Floating-point execution and the quality of a learned dictionary require additional evaluation.
+
+The independent integer checker exhausts 75,934 program--schema tests with 1,328 accepting traces counted across queries. It compares explicit simulation, trace counts and state aggregation, checks both profiles by breadth-first synthesis and computes the forty-bit count independently. An additional physical-bit simulation in C++ visits all $15{,}380{,}929$ schemas in the tight example. The bounded checks are regression tests. The proofs do not require training logs, processor-specific timing or a probabilistic assumption on widths.
+
+\InputIfFileExists{related.tex}{}{}
+\end{document}

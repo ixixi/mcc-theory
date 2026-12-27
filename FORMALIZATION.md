@@ -1,0 +1,45 @@
+# Lean proofs for Draft 3.3
+
+The [article](paper/main.pdf) has ten numbered results. The audit covers 174 public theorems and lemmas in 46 modules. The table links each to the Lean statements that express its mathematical content. For the two algorithmic results, the code proves optimality and bounds on finite sets of candidates. Running times and storage of reconstruction pointers require additional arguments in the paper.
+
+Run `make lean` to build [MCCTheory](MCCTheory.lean) and print the types and transitive axioms in [Verify.lean](checks/Verify.lean). The toolchain and mathlib commit are pinned. The declarations checked in this revision use at most `propext`, `Classical.choice` and `Quot.sound`. Auxiliary declarations internal to the proofs are covered by the transitive checks. The library contains no admitted proofs, extra axioms or native decision procedure calls. Use `make verify` for the finite audits and paper as well.
+
+## Results and entry points
+
+Names in the second column are relative to the namespace in the linked file.
+
+| Paper | Lean declaration | Verified conclusion |
+| --- | --- | --- |
+| Theorem 3.1 | [twoStage_iff_centers, twoStage_iff_tests, twoStage_iff_signed](MCCTheory/Circuit/Characterization.lean) | Feasibility of arbitrary two-input linear circuits, the center condition, the packing tests and signed realizations are equivalent at the same budgets. |
+| Lemma 3.2 | [support_strict, disjoint_balls_independent](MCCTheory/Tree/Separation.lean) | Separated balls avoiding the root force strict support growth and linear independence over any field. |
+| Lemma 3.3 | [select_tops, representative_rows](MCCTheory/Tree/Piercing.lean), [packed_centers, centers_of_approx](MCCTheory/Tree/Centers.lean) | The selected tops cover all rows together with the root. The dimension bound uses the specified approximation for each row. |
+| Corollary 3.4 | [rank_approx_iff, rank_weighted_min](MCCTheory/Tree/Rank.lean) | After removal of the common column, the rank and center problems have the same feasible radii and the same attained weighted minimum. |
+| Theorem 3.5 | [field_independent_dual](MCCTheory/Circuit/Dual.lean) | One choice of tops and nested row sets attains both maxima over every field. The work objective is integer valued and the comparison is against all row subsets. |
+| Proposition 4.1 | [optimal_root](MCCTheory/Tree/DPCorrect.lean), [pairCount_le](MCCTheory/Tree/DPBounds.lean) | Under the local table specification the root minimum attains (3) and the optimum over all two-stage machines. The pair bound counts child merges when each table is filled once. |
+| Proposition 5.1 | [interval_saving_bounds, interval_saving_sharp](MCCTheory/Reuse/Intervals.lean), [greedy_saving_bound](MCCTheory/Reuse/Coverage.lean) | Sharp comparisons for fixed occurrence intervals and the finite-budget guarantee for coverage greedy over a nonnegatively weighted corpus. |
+| Theorem 5.2 | [tagged_pairs, switching_universal](MCCTheory/Reuse/Switching.lean) | One finite priced menu realizes the specified normalized monotone natural-valued function on every dictionary. |
+| Theorem 6.1 | [batch_greedy_guarantee](MCCTheory/Reuse/Greedy.lean), [batch_greedy_tight_menus, batch_greedy_remainder_tight_menus](MCCTheory/Reuse/TightMenus.lean), [batch_greedy_remainder](MCCTheory/Reuse/Remainder.lean) | Both the full-round guarantee and the improved bound with an optimal final batch are attained by rational finite menus. |
+| Theorem 7.1 | [joint_isLeast](MCCTheory/Grammar/Joint.lean), [Dag.eval_eq_cells](MCCTheory/Grammar/Dag.lean), [solve_isLeast](MCCTheory/Grammar/Frontier.lean) | A library and actual task derivations and parses attain the recurrence value. Unfolding a shared grammar node preserves its table. The frontier charges each selected name once. |
+
+## The introductory example
+
+[Intro](MCCTheory/Reuse/Intro.lean) interprets the three streams over any additive group. `prefix_outputs` checks the requested writes on arbitrary input. `trace_check` counts the two uncompressed costs and verifies that no stream repeats a pair. A phrase of length at least two can therefore occur at most once per stream. The paper observes that paying for a definition and calling it only once loses one token. After excluding that choice, `optimal_costs` minimizes over no definition or any common contiguous phrase used once in each stream. The minima are 28 and 23 for the two choices of B. This finite comparison concerns the displayed menu.
+
+## Reading the circuit proof
+
+[Recognition](MCCTheory/Tree/Recognition.lean) represents the noncommon columns by a finite set of edges. Two column supports must be nested or disjoint. Repeated and unused columns are allowed. A vertex is the set of edges on its path from the root. The empty set is the root. The distinguished common coordinate in [Machine](MCCTheory/Circuit/Machine.lean) is `none`, with one `some e` per edge. Wires, zero and scaling are free. All prelude forms stay available in the prelude. The private runs start separately with raw inputs and the same exported forms.
+
+The two lower bounds have different proofs. [Bounds](MCCTheory/Circuit/Bounds.lean) removes the edge components supplied by the exports while retaining the common coordinate. [Certificates](MCCTheory/Circuit/Certificates.lean) uses the resulting approximation space to bound the size of every packing. For shared work, a backwards count of requested supports bounds the union of the input coordinates even when gates cancel. The representative rows certify equality. [Construction](MCCTheory/Circuit/Construction.lean) builds a signed circuit. The statement in [Dual](MCCTheory/Circuit/Dual.lean) chooses the witnesses before quantifying over fields. Arbitrary maximizing packings need not have tops that cover every row.
+
+The [prefix separation](MCCTheory/Circuit/Examples.lean) uses N = n + 2 and proves a cost ratio at least N/6. [ProjectionCost](MCCTheory/Circuit/ProjectionCost.lean) proves the additive deletion bound at the same budgets. [ProjectionSearch](MCCTheory/Circuit/ProjectionSearch.lean) verifies conflict branching and bounds the number of search nodes. [Numerical](MCCTheory/Circuit/Numerical.lean) proves the two-row real example with squared error 1/2 and the binary lower bound 1.
+
+## What the algorithms certify
+
+- **Tree tables.** [Distance](MCCTheory/Tree/Distance.lean) proves the local label characterization. [Optimization](MCCTheory/Tree/Optimization.lean) proves equality of the minima in the budget formulation. [DPShape](MCCTheory/Tree/DPShape.lean) represents any finite rooted tree by successive child attachments. [DPLocal](MCCTheory/Tree/DPLocal.lean) and [DPCost](MCCTheory/Tree/DPCost.lean) identify the local tests and edge charges. [DP](MCCTheory/Tree/DP.lean) retains a least entry per key. [DPOffers](MCCTheory/Tree/DPOffers.lean) constructs correct local tables by finite enumeration. Faster initialization by sorting weights is a paper argument.
+- **Libraries.** [Witness](MCCTheory/Reuse/Witness.lean) proves (4) in attainment form. [Batch](MCCTheory/Reuse/Batch.lean) counts the subsets containing a witness. The greedy inequality holds against every feasible comparator. Existential choices in the sharp examples correspond to adversarial tie breaking. Occurrence families in Proposition 5.1 are inputs. In Theorem 5.2 the pair words are constructed. Neither result assumes that a particular hardware instruction set provides these traces.
+- **Grammar.** [Parser](MCCTheory/Grammar/Parser.lean) stores the unconsumed suffix of a phrase. A stream separator is legal only at the empty suffix. [Cells](MCCTheory/Grammar/Cells.lean) proves soundness and domination at each exact resource vector and token count. All tasks have a fallback. The chosen names are drawn from those eligible somewhere. Names outside this union are unnecessary at nonnegative prices. The proof bounds parser states, table keys, candidate splits and active-name transitions. There is no requirement that task gains be independent random variables.
+- **Probability.** [Policy](MCCTheory/Evidence/Policy.lean) proves the Section 8 failure probability bound for any fixed prefix-free set of binary codewords. Each policy requires independent observations in [0,1] with a common expectation. The proof uses mathlib's Hoeffding and Kraft inequalities and a countable union bound. Different policies may use the same sample.
+
+## Scope outside the formal statements
+
+The Lean proofs leave the general cost interface and pruning discussion of Section 2, the fast construction and physical storage of tables and backpointers, the implementation of grammar binarization, the particular tree serialization and the alternative mask algorithm to the paper. The abstract size estimates concern table entries and candidate counts. The recursive definitions do not supply a timed, memoized compiler. The recorded data and the two historical supplements are checked separately. The population inequality makes no claim that the replayed tasks form an independent test sample.

@@ -1,0 +1,47 @@
+\section{Relation to prior work and open tests}
+\paragraph{Representation and execution.}
+Prior compiler work generates data structures together with routines for sparse operations \cite{struct}. The problem of finding abstractions from programs has been studied through top-down synthesis \cite{stitch} and equality saturation \cite{babble}. These are relevant precedents for automated layout and library design. Our exact comparison class in Theorem~\ref{th:core} is a linear circuit with a specified communication boundary. Its gate and descriptor counts do not model cache behavior, SIMD, linked binaries or GPU latency.
+
+\paragraph{Rigidity and tree packing.}
+Pudl\'ak and Vav\v{r}\'in \cite[Theorems 1 and 2]{pv} determine the exact rigidity of the square lower triangular all-ones matrix and describe its optimal decompositions. The path with one target at each nonroot vertex and unit weights in Corollary~\ref{cor:rank} gives the optimization problem of their Theorem 1. The proof of their Lemma~1 uses rows spaced $2k+1$ apart to obtain a support bound on a path with uniform error cap $k$. Lemma~\ref{lem:sep} allows branching, repeated terminals in the matrix, and different error caps in different rows.
+For subtrees of a tree, the maximum number of vertex-disjoint members equals the minimum number of vertices hitting every member \cite[Section 1]{alon}. With unit costs and capacities and vertices processed by decreasing depth, the dual greedy algorithm for D1 in B\'ar\'any, Edmonds and Wolsey \cite[Section~2, Theorem~1]{tree} gives the deepest-top rule of Lemma~\ref{lem:hit}. This explains the packing number on the geometric side of Theorem~\ref{th:dual}. The circuit question requires two more steps. Arbitrary linear exports must obey this bound even with cancellations, and the cost of computing the exports must be attained together with their minimum number.
+
+\paragraph{Location and connection costs.}
+The leaves-to-root approach for the tree $p$-median problem goes back at least to Tamir \cite{median}. Connected facility location \cite{facility} combines opening, assignment and connection costs. With $D=0$ these correspond to the three terms in (3), with a free root and a limit on openings. Error credits allow a further trade between assignment distances across rows. The circuit characterization explains why this location problem also optimizes over arbitrary prelude forms.
+
+\paragraph{Phrase selection.}
+Lim et al.\ \cite{token} formulate partition-cover tokenization and propose a weighted coverage relaxation. Ion et al.\ \cite[Lemma 5.1 and Theorem 5.2]{direct} prove the sharp factor of two and derive the coverage-greedy guarantee, including the finite-budget estimate in their proof. Proposition~\ref{th:gaps} uses that comparison as the fixed-trace baseline. GreedTok uses a different scoring rule \cite{greed}. Switching plans in Theorem~\ref{th:univ} changes which trace is priced.
+
+\paragraph{Complementarity.}
+The single-hyperedge representation of monotone functions appears in Feige et al.\ \cite[Definition~1.1, footnote~2]{mph}. Theorem~\ref{th:univ} realizes it using literal tagged pairs and nonnegative plan costs. Equation (4) bounds the size of each hyperedge needed for one task on feasible sets. Distributing the sum over the choices of maximizing edges gives a maximum-over-positive-hypergraph extension agreeing with $F$ on $|S|\le k$. Chen, Teng and Zhang \cite[Theorem~8]{width} analyze batched greedy selection using the supermodular width of the aggregate function. Our parameter depends on the decomposition into tasks.
+
+For maximum coverage with pairs, D'Angelo, Olsen and Severini \cite[Lemma~1 and supplementary Lemma~3]{pairs} already obtain the factor $b(b-1)/(k(k-1))$ per full round. This is the binary, unweighted pair case of Theorem~\ref{th:batch}. For a threshold objective in influence propagation, Becker et al.\ \cite[Lemma~1]{influence} give the increment factor $1/\binom{k}{r}$ for batches of size $r$. The same counting principle applies here to every level of a monotone task. We allow an independent batch size $b\ge r$ and give matching finite menus under the stated tie and completion rules.
+
+\paragraph{Grammar and automaton.}
+The entry and exit states in Section~\ref{sec:joint} are the classical grammar--automaton intersection construction \cite[Fig.~2, Construction~1]{barhillel}. Here no parser transition consumes an empty string. The product carries bounded counters and supplies the local costs for selecting shared names. The active-name recurrence is an instance of variable elimination for additive costs \cite[Fig.~25, Theorem~11]{bucket}. Its parameter $w$ measures interval overlap for the specified task order.
+
+\paragraph{What remains open.}
+Extend the structural theorem to overlapping supports beyond a small deletion set, or identify a larger exactly solvable class. For continuous approximants determine what extra statistics replace a distance label. For reuse, the outstanding empirical test freezes learning sources, matches budgets and measures unseen input families with actual search cost. The results here establish a separation in principle and a specific failure of separate optimization in the archive. They do not establish universal superiority of learned libraries.
+
+\begingroup\small\raggedright
+\begin{thebibliography}{10}
+\setlength{\itemsep}{2pt}\setlength{\parskip}{0pt}
+\bibitem{struct} K. F. D. Rietveld and H. A. G. Wijshoff. \href{https://arxiv.org/abs/2203.07109}{Automatic Compiler-Based Data Structure Generation}. arXiv:2203.07109.
+\bibitem{stitch} M. Bowers et al. \href{https://arxiv.org/abs/2211.16605}{Top-Down Synthesis for Library Learning}. POPL, 2023.
+\bibitem{babble} D. Cao et al. \href{https://arxiv.org/abs/2212.04596}{babble: Learning Better Abstractions with E-Graphs and Anti-Unification}. arXiv:2212.04596.
+\bibitem{pv} P. Pudl\'ak and Z. Vav\v{r}\'in. \href{https://dml.cz/handle/10338.dmlcz/116958}{Computation of rigidity of order $n^2/r$ for one simple matrix}. Comment. Math. Univ. Carolin. 32 (1991), 213--218.
+\bibitem{alon} N. Alon. \href{https://doi.org/10.1016/S0012-365X(02)00427-2}{Covering a hypergraph of subgraphs}. Discrete Mathematics 257 (2002), 249--254.
+\bibitem{tree} I. B\'ar\'any, J. Edmonds and L. A. Wolsey. \href{https://www.renyi.hu/~barany/cikkek/21.pdf}{Packing and covering a tree by subtrees}. Combinatorica 6 (1986), 221--233.
+\bibitem{token} J. P. Lim, S. Tan, X. D. Choo and H. Lauw. \href{https://papers.neurips.cc/paper_files/paper/2025/hash/605e59e78284907aa4fce5280838def3-Abstract-Conference.html}{A Partition Cover Approach to Tokenization}. NeurIPS, 2025.
+\bibitem{greed} K. Baliga, A. Xie and A. Byju. \href{https://arxiv.org/abs/2611.07346v3}{GreedTok Is a 0.3287-Approximation, and Greedy Tokenizers Lose Order $1/\log k$ on Fixed Alphabets}. arXiv:2611.07346v3.
+\bibitem{direct} A. R. Ion, R. Mateiu, A. Miclaus and A. Popa. \href{https://arxiv.org/abs/2611.12348}{How Hard Is Tokenisation? Algorithms and Complexity Beyond NP-Hardness}. arXiv:2611.12348.
+\bibitem{mph} U. Feige et al. \href{https://arxiv.org/abs/1408.1211}{A Unifying Hierarchy of Valuations with Complements and Substitutes}. arXiv:1408.1211.
+\bibitem{width} W. Chen, S.-H. Teng and H. Zhang. \href{https://arxiv.org/abs/1805.04436}{Capturing Complementarity in Set Functions by Going Beyond Submodularity/Subadditivity}. arXiv:1805.04436.
+\bibitem{pairs} G. D'Angelo, M. Olsen and L. Severini. \href{https://arxiv.org/abs/1811.04331}{Coverage Centrality Maximization in Undirected Networks}. AAAI, 2019. Extended version with supplement.
+\bibitem{influence} R. Becker, F. Cor\'o, G. D'Angelo and H. Gilbert. \href{https://arxiv.org/abs/1906.00074}{Balancing Spreads of Influence in a Social Network}. arXiv:1906.00074.
+\bibitem{barhillel} C. Pasti et al. \href{https://aclanthology.org/2023.eacl-main.52/}{On the Intersection of Context-Free and Regular Languages}. EACL, 2023.
+\bibitem{median} A. Tamir. \href{https://doi.org/10.1016/0167-6377(96)00021-1}{An $O(pn^2)$ algorithm for the $p$-median and related problems on tree graphs}. Operations Research Letters 19 (1996), 59--64.
+\bibitem{facility} C. Swamy and A. Kumar. \href{https://doi.org/10.1007/s00453-004-1112-3}{Primal--Dual Algorithms for Connected Facility Location Problems}. Algorithmica 40 (2004), 245--269.
+\bibitem{bucket} R. Dechter. \href{https://ics.uci.edu/~dechter/publications/r76A.pdf}{Bucket elimination: A unifying framework for reasoning}. Artificial Intelligence 113 (1999), 41--85.
+\end{thebibliography}
+\endgroup

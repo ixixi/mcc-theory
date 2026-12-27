@@ -1,0 +1,83 @@
+\section{Optimal sharing on a rooted tree}\label{sec:tree}
+Let $T$ be a finite unit-edge tree rooted at $o$. Its independent inputs are $x_0$ at the root and $x_e$ for each edge $e$. Write $[o,v]$ for the edge set of the root path to $v$ and $p_v$ for its incidence vector. Row $i$ of a finite family requests
+\[
+ y_i=x_0+\sum_{e\in[o,v_i]}x_e .
+\]
+Terminals $v_i$ may repeat. Two path sums differ in exactly $\dist(u,v)$ coefficients because their common prefix cancels.
+
+\paragraph{Recognizing the matrix.}
+Choose an all-one column of a binary matrix as $x_0$. The remaining column supports must be laminar, meaning that any two are disjoint or nested. Indeed, two edges on a common root path occur in ancestor order. Conversely, order the distinct nonempty supports by inclusion. Each nonmaximal support has a unique smallest strict superset as parent. Attach maximal supports below $o$ and replace each support by a chain of as many edges as its multiplicity. End each row at the bottom of the chain for the smallest support containing it, or at $o$ if there is none. Attach zero columns as unused leaf edges. This recovers every column, including duplicates and additional all-one columns, up to permutation. The independent root input is part of the model.
+
+\paragraph{Machine.}
+Over any field a gate forms $\alpha u+\beta v$ from two available scalars. Fanout, wires, zero and scalar multiples are free. A shared circuit, the \emph{prelude}, uses at most $h$ gates and exports at most $s$ scalar forms. Each row can read the exports and all original inputs. Its private circuit uses at most $g_i$ gates and cannot pass results to other rows. The prelude may reuse all its internal values. Row $i$ may disagree with its target on at most $e_i$ coefficients, including the common coordinate. Budgets are nonnegative integers.
+
+For $C\subseteq V(T)\setminus\{o\}$ write $U(C)=\bigcup_{c\in C}[o,c]$ and $d_i(C)=\dist(v_i,C\cup\{o\})$. Put $r_i=g_i+e_i$.
+
+\begin{theorem}[Simultaneous resource characterization]\label{th:core}
+A circuit meeting the budgets exists if and only if some $C$ satisfies
+\[
+ |C|\le s,\qquad |U(C)|\le h,\qquad d_i(C)\le r_i\quad\text{for every }i. \tag{2}
+\]
+The realizing circuit can use only additions and subtractions, with path sums as exports and outputs. Necessity allows cancellation and arbitrary linear forms as exports.
+\end{theorem}
+
+\paragraph{Construction.}
+Process the edges of $U(C)$ in parent-first order, using one addition per edge. Export the path sums at $C$. For each row start at a nearest available vertex, using $x_0$ at the root. Walk toward $v_i$ for $\min(g_i,d_i(C))$ steps, subtracting the edge input on upward steps and adding it on downward steps. Each intermediate result is a path sum. The remaining distance equals the number of coefficient mismatches and is at most $e_i$. This proves sufficiency.
+
+\paragraph{Packing rows.}
+Call a set $P$ of rows \emph{packed} if their closed vertex balls $B_i=B(v_i,r_i)$ miss $o$ and are pairwise disjoint. Equivalently, $\dist(o,v_i)>r_i$ for $i\in P$ and $\dist(v_i,v_j)>r_i+r_j$ for distinct $i,j\in P$. The empty set is packed.
+
+\begin{lemma}[Independence of separated approximations]\label{lem:sep}
+Suppose $q_i$ on the edge coordinates differs from $p_{v_i}$ in at most $r_i$ positions. For every packed set $P$, the vectors $(q_i)_{i\in P}$ are linearly independent.
+\end{lemma}
+\begin{proof}
+Suppose $\sum_{i\in S}a_iq_i=0$ for some nonempty $S\subseteq P$ with every $a_i\ne0$. Set $f=\sum_{i\in S}a_i p_{v_i}$. Orient each edge from its parent $u$ to its child $v$. The net flow into any vertex set $B$ is
+\[
+ \sum_{e=(u,v)}(\mathbf 1_B(v)-\mathbf 1_B(u))f_e
+   =\sum_{i\in S}a_i(\mathbf 1_B(v_i)-\mathbf 1_B(o)),
+\]
+by telescoping on each path. For $B=B(v_i,t)$ with $i\in S$ and $0\le t\le r_i$, the right side is $a_i$. At least one edge of $\operatorname{supp} f$ therefore crosses this cut.
+
+For $t<r_i$ a crossing edge joins levels $t$ and $t+1$ about $v_i$, both inside $B_i$. These $r_i$ edges are distinct, and different balls use disjoint sets of internal edges. For any one $i\in S$ the cut at $t=r_i$ supplies one more edge, internal to none of the balls. This also works at radius zero. Thus $|\operatorname{supp} f|>\sum_{i\in S}r_i$, whereas $f=\sum_{i\in S}a_i(p_{v_i}-q_i)$ is supported on at most that many positions.
+\end{proof}
+
+\begin{lemma}[Selecting centers]\label{lem:hit}
+Suppose each $q_i$ differs from $p_{v_i}$ in at most $r_i$ edge coordinates and the $q_i$ span a space of dimension at most $s$. Then at most $s$ nonroot vertices suffice to hit all balls avoiding $o$. They can be chosen as the tops, closest to the root, of a packed family of balls.
+\end{lemma}
+\begin{proof}
+Ignore balls containing $o$. Among the remaining balls choose one with deepest top, record its row and delete every ball containing that top. Repeat until no balls remain. A ball is a subtree, and its top is an ancestor of each of its vertices. If a remaining ball had met the chosen one at $z$, the two tops would lie on the root path to $z$. The chosen top would lie between the other top and $z$, so the other ball would have been deleted. Hence the recorded rows form a packing $P$. The selected tops hit all the required balls, and Lemma~\ref{lem:sep} gives $|P|\le s$.
+\end{proof}
+
+\paragraph{Support count.}
+The support of a scalar form consists of the input coordinates with nonzero coefficients. For a circuit of $n$ gates let $\mathcal S$ be any family of distinct output supports. Then
+\[
+ \left|\left(\bigcup_{S\in\mathcal S} S\right)\setminus\{0\}\right|
+ \ \le\ n+\bigl|\{S\in\mathcal S:0\notin S\}\bigr|,
+\]
+where $0$ denotes the common input. In fact this holds even if each gate may produce any subset of the union of its two operand supports. Trace requested supports backward through the gates. When a requested output is encountered, replace it by its two operand supports and merge duplicates. The union can only grow. The number of requests missing $0$ increases by at most one, since a result containing $0$ requires an operand containing $0$. Free scaling preserves the support or gives the empty support, available from the start. At the inputs each nonzero index in the union requires its own singleton missing $0$. This proves the bound. In particular any single output has support size at most $n+1$.
+
+\paragraph{Necessity in Theorem~\ref{th:core}.}
+Write $b_i$ for the actual number of edge mismatches and $m_i$ for the indicator that the common coefficient is zero. Then $b_i+m_i\le e_i$. Let $V$ be the span of the exports projected onto the edge coordinates, of dimension at most $s$.
+
+Write export $j$ as $(\gamma_j,u_j)$ in common and edge coordinates. In private circuit $i$ replace it by $(\gamma_j,0)$, leaving raw inputs intact. Treating the exports as formal inputs, let $\lambda_j$ be their coefficients at a given wire. Its original and modified forms satisfy
+\[
+ z-\widetilde z=\sum_j\lambda_j\bigl((\gamma_j,u_j)-(\gamma_j,0)\bigr)
+       =\Bigl(0,\sum_j\lambda_j u_j\Bigr)\in\{0\}\times V .
+\]
+The raw input terms cancel even when the exports are linearly dependent. At the output write this difference as $(0,q_i)$. Every modified input has support size at most one, and the modified output has support size at most $g_i+1$. Its common coefficient has been preserved, leaving at most $g_i+m_i$ nonzero edge coordinates. Consequently
+\[
+ \nnz(p_{v_i}-q_i)\le b_i+g_i+m_i\le r_i .
+\]
+Lemma~\ref{lem:sep} gives $|P|\le s$ for every packing. Lemma~\ref{lem:hit} supplies a packing $P$ whose tops $C$ satisfy the export and distance bounds in (2).
+
+To count shared gates, take \emph{any} row set $J$ and put $W(J)=\bigcup_{i\in J}[o,v_i]$. Run the prelude once, followed by just these private circuits. Apply the support count to their actual outputs. At most $\sum_{i\in J}m_i$ distinct supports omit the common coordinate. Every edge of $W(J)$ missing from the union of the supports contributes at least one mismatch. Hence
+\[
+ |W(J)|\le h+\sum_{i\in J}(g_i+m_i+b_i)\le h+\sum_{i\in J}r_i .
+\]
+
+Now retain in $J\subseteq P$ just the rows whose tops are maximal in ancestor order, meaning that no other selected top lies strictly below them. Their root paths still cover $U(C)$. Each retained terminal lies exactly $r_i$ edges below its top. Since the retained tops are incomparable, these final segments are disjoint from each other and from $U(C)$. Thus
+\[
+ |W(J)|=|U(C)|+\sum_{i\in J}r_i .
+\]
+The preceding bound yields $|U(C)|\le h$, including when $P$ is empty. This completes the proof of Theorem~\ref{th:core}. \hfill$\square$
+\input{optimization}

@@ -1,0 +1,96 @@
+\section{Reusing fragments across compilations}\label{sec:phrases}
+The tree compiler emits instructions such as the additions, saves and reloads of Section~\ref{sec:reuse}. A decoder for a compressed strip of matrix rows emits a different trace, reading packed words and transferring bits into integer fields. Both are words over a finite alphabet of typed operations. A callable name has a fixed nonempty expansion, recursively flattened in a finite acyclic grammar. One use costs one token. We admit only verified matches at which replacing the phrase preserves the expansion. Boundaries between streams cannot be crossed. A preinstalled library, if present, is specified separately. We first take primitives alone as the baseline.
+
+\paragraph{Fixed trace.}
+At each occurrence interval $[u,v]$ of a macro, a call saves $v-u$ tokens. A parse chooses disjoint intervals on primitive positions. Let $G(L)$ be maximum total saving over a weighted corpus of fixed traces. An exact parse is a shortest path on positions, with an arc of length one for each primitive or applicable phrase. Write $C(L)$ for the weighted number of distinct \emph{internal gaps} covered by available occurrences, counting the gaps $u,\ldots,v-1$ for $[u,v]$. Trace weights are nonnegative.
+
+For fixed traces we use the following known guarantee of Ion et al.\ \cite[Lemma~5.1 and Theorem~5.2]{direct}. We give the interval argument in our notation to make the assumptions on independent calls explicit.
+
+\begin{proposition}[Gap coverage]\label{th:gaps}
+For any $L$, $C(L)/2\le G(L)\le C(L)$, and both constants are attained. For $k\ge1$, greedily covering new gaps with $k$ names yields at least $\frac12[1-(1-1/k)^k]$ of the best saving using $k$ names.
+\end{proposition}
+\begin{proof}
+We give a two-color proof of the coverage bound of Ion et al.\ \cite{direct}. Compatible occurrences cover disjoint gaps, giving the upper bound. For the lower bound, on each trace retain an inclusion-minimal subfamily covering the same gaps. Every retained interval has a gap covered by no other member.
+
+We can color the retained intervals with two colors so that intervals of the same color share no primitive position. Indeed, let $A$ have leftmost start. If two other intervals $B,D$ meet $A$ on primitive positions, order them so that $B$ ends no later than $D$. Each gap of $B$ before the last position of $A$ is covered by $A$. Every other gap of $B$ is covered by $D$, since $D$ starts at or before that last position. This contradicts minimality. Remove $A$ and color the rest by induction, since each remaining interval still has its own gap. At most one color is forbidden when restoring $A$.
+
+The two color classes together save at least the number of covered gaps. Keep the better class on each trace and sum with the given weights. On $abc$ with names $ab,bc$ the factor $1/2$ is attained. A single occurrence attains the upper bound. At each step a name from a best coverage solution of size at most $k$ covers at least $1/k$ of the remaining deficit in coverage, by the union bound. Iteration and the two comparisons with saving give the stated guarantee.
+\end{proof}
+
+This argument works for independently callable phrases. An ancestor-dependent storage budget is different. Nor is $G$ necessarily submodular: on $abcd$ with $bc$ already available, adding $ab$ saves nothing extra until $cd$ is also available. In the all-unit model $G$ is a maximum over modular valuations, one for each disjoint packing \cite[Section~5.4]{direct}. Replacing a parse by all its nonoverlapping retained occurrences proves this representation.
+
+\paragraph{Endogenous plans and offsets.}
+For task $i$ and plan $p$, write $G_{ip},C_{ip}$ for its savings and coverage. Suppose there is no ceiling and that a token costs $\lambda_i$. Let $\Delta_{ip}$ be the nonnegative excess cost of $p$ over the cheapest plan before adding names, including its primitive tokens. Its possible gains are
+\[
+       f_i(L)=\max_p\{\lambda_i G_{ip}(L)-\Delta_{ip}\}.
+\]
+The old best plan remains available; $f_i$ is monotone and nonnegative. For at most $q$ plans per task let $F=\sum_i f_i$, $C_\Sigma=\sum_{i,p}\lambda_i C_{ip}$ and $\Delta=\sum_{i,p}\Delta_{ip}$. Proposition~\ref{th:gaps} gives
+\[
+        F\le C_\Sigma\le 2qF+2\Delta.
+\]
+For $k\ge1$, greedy coverage over all plans thus attains $F\ge[1-(1-1/k)^k]\opt/(2q)-\Delta/q$. This is useful for few nearly tied plans. Large offsets may extinguish every individual gain.
+
+Feige et al.\ \cite[Definition~1.1, footnote~2]{mph} represent a monotone gain by a maximum of weighted conjunctions. We realize that representation by literal pairs and explicit fixed costs.
+
+\begin{theorem}[Expressiveness of switching]\label{th:univ}
+In a finite menu with unit-priced calls, independently callable pair macros, and editable nonnegative plan costs, switching plans realizes every normalized monotone integer-valued function on a finite library. With just one alternative to the fallback, a task can require any nonempty conjunction.
+\end{theorem}
+\begin{proof}
+Let $U$ be the name universe and $f(\varnothing)=0$. Name $a$ replaces just the pair $(a,0),(a,1)$. Put $M=f(U)+1$ and give the fallback cost $B=M|U|+f(U)$. For each nonempty $H\subseteq U$, concatenate $M$ copies of the pair for each $a\in H$ in a fixed order. Give this plan the nonnegative fixed cost $B-M|H|-f(H)$.
+
+No callable pair crosses between consecutive blocks of two symbols. With library $L$, each copy costs one token if its name is present and two otherwise. The total cost of the plan is therefore
+\[
+ B-M|H|-f(H)+M|H|+M|H\setminus L|=B-f(H)+M|H\setminus L|.
+\]
+Missing a required name makes the plan more expensive than the fallback. Otherwise the saving is $f(H)$. Maximizing over $H\subseteq L$ gives $f(L)$ by monotonicity, with the fallback covering $L=\varnothing$. For a single nonempty conjunction, keep just its plan and the fallback, taking $f(H)=1$.
+\end{proof}
+
+A tagged pair can, for instance, apply a coordinate permutation and its inverse on a live vector. The menu is allowed to prescribe these traces and to price their other parts. The theorem concerns that finite interface, not algebraically unconstrained reoptimization of equivalent code, and the full representation can be exponentially long. Even without offsets a token ceiling can implement a conjunction by allowing exactly one token per designated pair. With one binary task per graph edge requiring its two endpoints, the total gain counts edges induced by selected vertices. Reaching $\binom{k}{2}$ decides whether a $k$-clique exists. A polynomial universal exact optimizer would solve this decision problem. Even selecting a positive fraction by singleton greedy can fail: a valuable pair with zero singleton values loses two slots to two separate arbitrarily small positive rewards.
+
+\section{How many names have to be selected together?}\label{sec:batch}
+Consider finitely many tasks and independently callable names, each name costing one slot. For each normalized monotone gain $f_i$ define a witness at level $t>0$ to be an inclusion-minimal set $W$ with $f_i(W)\ge t$. Fix a budget $k$ for which some feasible set earns a positive gain on some task. Let $r$ be the largest witness size at most $k$ over all tasks and levels. Equivalently $r$ is the least integer for which
+\[
+   f_i(S)=\max\{ f_i(W): W\subseteq S,\ |W|\le r\}\qquad (|S|\le k).     \tag{4}
+\]
+Indeed shrink $S$ at level $f_i(S)$ to prove one direction. Apply (4) to a minimal witness for the other. The parameter depends on how tasks are grouped. Rank one gives a best-single-program portfolio.
+
+\paragraph{Bounding witness size from programs.}
+With an integer ceiling $K_i$ and no token price, a plan of primitive length $l$ requires saving $d=(l-K_i)_+$. In any successful parse retain disjoint calls until the required saving is reached and expand the rest. At most $d$ distinct names suffice when $d>0$, or $\lceil d/(a-1)\rceil$ if every nontrivial phrase has length at least $a\ge2$. At each positive level a winning plan in a minimal witness supplies this bound for that witness. A bound on the maximum deficit among eligible plans is sufficient. In a recursive dictionary the required set must include any charged prerequisites. Simple apportionment by independent names would then require justification.
+
+\Needspace{11\baselineskip}
+\begin{theorem}[Sharp batch guarantee]\label{th:batch}
+For $F(S)=\sum_i w_i f_i(S)$ with $w_i\ge0$ and $1\le r\le b\le k$, start from the empty set. Repeatedly add up to $b$ fresh names maximizing the true increase, for $\lfloor k/b\rfloor$ rounds. Remaining slots may be left unused or filled arbitrarily. With $p=\binom{b}{r}/\binom{k}{r}$,
+\[
+       F(S)\ \ge\ [1-(1-p)^{\lfloor k/b\rfloor}]\opt .
+\]
+The bound is attained in the finite weighted menu model for every such triple $(r,b,k)$ under adversarial ties with unused slots allowed. If $b$ divides $k$, the example uses all $k$ slots.
+\end{theorem}
+\begin{proof}
+Pad an optimal set $O$ to $k$ names with dummies if necessary. Sample a uniform $b$-subset $B$ of $O$. For each task with $f_i(O)>0$, choose a witness in $O$ for level $f_i(O)$. Enlarge it inside $O$ to an $r$-set. The probability that $B$ contains this larger set is $\binom{k-r}{b-r}/\binom{k}{b}=p$. Thus the original witness is included with probability at least $p$.
+
+For the current selection $S$, inclusion of the witness gives a marginal of at least $(f_i(O)-f_i(S))_+$ by monotonicity. All other marginals are nonnegative. Taking the weighted sum and averaging over $B$ gives
+\[
+ \mathbb E[F(S\cup B)-F(S)]\ \ge\ p\bigl(\opt-F(S)\bigr).
+\]
+Each $B\setminus S$ is an eligible fresh batch. The best batch therefore leaves at most a fraction $1-p$ of the deficit. Iterating proves the guarantee.
+
+For sharpness write $\ell=\lfloor k/b\rfloor$ and $q=1-p$. Use $k$ core names and $\ell$ layers of $b$ decoy names each. Give each $r$-subset $H$ of the core names mass $1/\binom{k}{r}$. Split its mass into binary tasks as follows. Assign a fraction $(p/b)q^m$ to each decoy in layer $m=0,\ldots,\ell-1$ and leave a fraction $q^\ell$ without a decoy. These rational fractions sum to one since $p q^m=q^m-q^{m+1}$. A task pays one if all names in $H$ are present or its designated decoy is present. The task without a decoy requires $H$. The maximum witness size is exactly $r$, and choosing all cores earns one. Theorem~\ref{th:univ} realizes these binary gains in a finite menu.
+
+Suppose the first $m$ layers and no cores have been chosen. The remaining mass $q^m$ is still uniform over core sets. A batch containing $j$ cores can win at most a fraction
+\[
+ \binom{j}{r}\big/\binom{k}{r}\ \le\ \frac{j}{b}\,p
+\]
+of that mass through the cores. For $j<r$ the numerator is zero, and otherwise the inequality follows by comparing the factors in $\binom{j}{r}/\binom{b}{r}$. At most $b-j$ new decoys can each win at most $(p/b)q^m$. Even counting overlaps twice, the batch gains at most $p q^m$. Taking exactly layer $m$ attains this bound. With adversarial ties, all $\ell$ steps can therefore select successive layers, using $b\ell$ slots and earning exactly $1-q^\ell$. Leave the remaining slots empty.
+\end{proof}
+
+\paragraph{Using the remainder.}
+Suppose the $\ell$ full rounds are followed by a best additional batch of at most $a=k-b\ell$ fresh names. Put $p_a=\binom{a}{r}/\binom{k}{r}$, taking the numerator to be zero for $a<r$. The guarantee improves to
+\[
+   F(S)\ge [1-(1-p)^\ell(1-p_a)]\opt .
+\]
+For $a\ge r$ apply the same sampling argument once more, now with $a$ draws. For $a<r$ use monotonicity. For example, with $k=8$, $b=3$ and $r=2$, the two full rounds use $p=3/28$ and the final pair removes at least $1/28$ of the remaining deficit. The bound with the final search is also sharp. After the $\ell$ decoy layers in the preceding example, all remaining names are cores. Of the remaining mass $q^\ell$, any $a$ cores capture exactly the fraction $p_a$, since exactly $\binom{a}{r}$ core sets are completed. Fewer cores cannot do better. Thus an optimal final batch can fill the budget and attain equality.
+
+The batch search costs $O(\lfloor k/b\rfloor\sum_{j=0}^b\binom{m}{j})$ value queries for $m$ available names, including the optional final search. When $r>b$, fix an optimum $O$. For each task with $f_i(O)>0$, retain it if some witness in $O$ at level $f_i(O)$ has size at most $b$. If any tasks remain, choose one such witness per retained task, use their largest size in the formula for $p$, and compare the marginal to their total contribution at $O$ minus the current total. This gives no positive guarantee on an isolated conjunction requiring more than $b$ names.
+
+\paragraph{Exact selection with a small interface.}
+For explicit menus order the tasks. At a cut keep the selected bits of names that can influence tasks on both sides and the total number selected so far. Introduce a name at its first possible use, charge it once and forget it after its last possible use. At task $i$ enumerate all active assignments including new names, solve its constrained parse and plan choice, then project to the next cut by keeping the best cumulative gain per state. Two prefixes with the same state admit the same futures, proving exactness by induction. With peak active count $w$ including introductions and scan cost $P_i$ per task and assignment, time is $O((k+1)2^w\sum_i(P_i+w+1))$ for independent unit slots. This bound can be useful when the witness size is large but different tasks interact through few names. A broad dictionary can make $w$ as large as the universe.

@@ -1,0 +1,46 @@
+\section{Position among existing results}
+\paragraph{A geometric comparison.}
+For a tight execution, placing the amount sent from register $h$ to
+field $i$ in entry $(h,i)$ gives a transportation table. The row sums
+are the register capacities, and the column sums are the realized
+widths. For fixed positive margins the Klee--Witzgall characterization
+identifies vertices with spanning-forest supports
+\cite[Lemma 2.9]{transport}. Hence the tight trace produces a vertex
+for its own margins. For a padded execution append a private demand
+column for each surviving register and route the slack there, adding
+one leaf per survivor. The same conclusion holds for that augmented
+table. This observation separates the classical acyclicity phenomenon
+from the question here. We ask which varying demands can be realized
+by a fixed ordered sequence of reads and live-register references.
+Deletion of a live slot can change the meaning of the next instruction.
+
+\paragraph{A programming comparison.}
+Vectorized integer packing provides a concrete motivation for different
+ways of interleaving bits \cite{vector}. Deriving consistent writers
+and readers from descriptions of binary formats has an extensive
+history, including Narcissus \cite{narc}. Our correctness argument
+covers a restricted integer calculus. It does not verify arbitrary
+native code. The grammar restriction also connects the problem to
+syntax-guided synthesis \cite{sygus}. The program library can originate
+in repeated pair substitution \cite{pair} or be supplied directly.
+The counting questions condition on a fixed expansion, independently
+of its origin. Whether the trace enumeration and simultaneous
+synthesis statements have equivalent formulations elsewhere remains
+a literature-review question.
+
+\begingroup\small
+\begin{thebibliography}{9}
+\setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}
+\bibitem{transport} J.~A. De Loera and E.~D. Kim.
+\href{https://arxiv.org/abs/1307.0124}{Combinatorics and Geometry of Transportation Polytopes: An Update}. arXiv:1307.0124.
+\bibitem{vector} D. Lemire and L. Boytsov.
+\href{https://arxiv.org/abs/1209.2137}{Decoding billions of integers per second through vectorization}. arXiv:1209.2137.
+\bibitem{narc} B. Delaware et al.
+\href{https://arxiv.org/abs/1803.04870}{Narcissus: Deriving Correct-By-Construction Decoders and Encoders from Binary Formats}. arXiv:1803.04870.
+\bibitem{sygus} R. Alur et al.
+\href{https://www-cad.eecs.berkeley.edu/~sseshia/pubs/b2hd-alur-fmcad13.html}{Syntax-guided synthesis}. FMCAD, 2013.
+\bibitem{pair} N.~J. Larsson and A. Moffat.
+\href{https://avadeaux.net/larsson.dogma.net/dcc99.pdf}{Offline Dictionary-Based Compression}. DCC, 1999.
+\end{thebibliography}
+
+\endgroup

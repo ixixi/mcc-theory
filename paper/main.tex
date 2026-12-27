@@ -1,0 +1,87 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,microtype,booktabs,needspace}
+\usepackage[margin=26mm,headheight=15pt,headsep=6mm]{geometry}
+\usepackage{xcolor,fancyhdr,graphicx}
+\definecolor{ink}{HTML}{143556}
+\definecolor{accent}{HTML}{007568}
+\usepackage[colorlinks=true,linkcolor=accent,citecolor=accent,urlcolor=accent,pdftitle={Optimal Two-Stage Linear Circuits on Trees and Reusable Instruction Libraries}]{hyperref}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\sffamily\color{ink}COMPRESSED LINEAR OPERATORS}
+\fancyhead[R]{\small\sffamily\color{accent}THEORY \quad / \quad WORKING DRAFT}
+\fancyfoot[C]{\small\sffamily\thepage}
+\setlength{\parskip}{.24em}\setlength{\parindent}{1em}
+\setlength{\emergencystretch}{2em}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\cost}{\operatorname{cost}}
+\newcommand{\dist}{\operatorname{dist}}
+\newcommand{\loss}{\operatorname{loss}}
+\newcommand{\opt}{\mathrm{OPT}}
+\newcommand{\nnz}{\operatorname{nnz}}
+\newcommand{\fee}{\operatorname{fee}}
+\newcommand{\rank}{\operatorname{rank}}
+\newcommand{\mcccode}[1]{\mbox{\texttt{#1}}}
+\newcommand{\lab}[1]{{\color{accent}\sffamily\bfseries #1}}
+\begin{document}
+\thispagestyle{plain}
+\noindent{\color{accent}\sffamily\small\bfseries MATRIX COMPRESSION COMPILER \hfill 27 DECEMBER 2026 \quad / \quad DRAFT 3.3}\par
+\vspace{9pt}
+\noindent{\sffamily\bfseries\color{ink}\fontsize{21}{24}\selectfont Optimal Two-Stage Linear Circuits on Trees\\and Reusable Instruction Libraries\par}
+\vspace{5pt}
+\noindent{\color{accent}\rule{\linewidth}{1.2pt}}\par
+\noindent\lab{Abstract.}
+How many intermediate values should a linear circuit share, and how much work must it do to produce them? For binary matrices with laminar column supports and a common all-one column, we prove a simultaneous min--max theorem over every field. Fix each row's private gate budget and coefficient error budget. A single circuit minimizes both the number of exported values and the number of shared gates. A packing of balls in a rooted tree certifies the first minimum, and a subset of the same packing certifies the second. The circuit uses only path sums and signed corrections, even though the lower bounds allow arbitrary two-input linear gates and cancellation.
+
+A circuit with more gates can cost less overall when tasks share the cost of describing their programs. A finite menu of priced programs can realize every normalized monotone integer gain on a finite vocabulary. We prove sharp guarantees for greedy batches, including a final smaller batch. An exact algorithm combines program construction, parsing and library selection under bounded interaction. A replay of 15 recorded matrices illustrates how the best library depends on the objective.
+
+\section{Two kinds of reuse}\label{sec:reuse}
+Two rows can reuse a sum on the same input. On a new input the value changes, but the instructions can be reused. Which sum should we save if we pay for both?
+
+\paragraph{One more gate, five units saved.}
+Write $s_j=x_0+\cdots+x_j$. On separate inputs, task A requests $s_2,s_3,s_4$ and task B requests $s_2,s_3$. Each task saves one prefix. Each row can correct it by at most one addition or subtraction and must be exact. A needs $s_3$ to reach both endpoints. B can save $s_2$ or $s_3$.
+
+Start at $x_0$. For an index $j$, \mcccode{+j} adds $x_j$, \mcccode{-j} subtracts it and \mcccode{Wj} writes output $j$. The instruction \mcccode{E} saves the accumulator and \mcccode{R} reloads it. Each instruction costs one token. Color marks the shared prefix.
+\begin{center}
+\small
+\begin{tabular}{@{}llrr@{}}
+\toprule
+Plan & Instruction stream & Gates & Tokens\\
+\midrule
+A, save $s_3$ & \mcccode{\textcolor{accent}{+1 +2 +3 E R -3 W2 R W3} R +4 W4} & 5 & 12\\
+B, save $s_2$ & \mcccode{+1 +2 E R W2 R +3 W3} & 3 & 8\\
+B, save $s_3$ & \mcccode{\textcolor{accent}{+1 +2 +3 E R -3 W2 R W3}} & 4 & 9\\
+\bottomrule
+\end{tabular}
+\end{center}
+Charge one unit per gate and per token. The library may define one contiguous phrase of length $h\ge2$ for $h$ tokens. Each call costs one token and executes the full phrase. Within each stream, no adjacent pair repeats, so the phrase can occur at most once. One call costs an extra token. Two calls save $2h-(h+2)=h-2$ tokens.
+
+Without a library, B saves $s_2$ for a total cost of $(5+12)+(3+8)=\mathbf{28}$. The longest phrases shared by these two streams are \mcccode{+1 +2}, \mcccode{E R} and \mcccode{W2 R}. Each has $h=2$, so two calls save $2-2=0$ tokens.
+
+Saving $s_3$ instead makes B's entire program a prefix of A's. Nine gates, nine definition tokens, two calls and A's three remaining tokens cost $\mathbf{23}$. This is optimal in the menu since a shared phrase cannot exceed the shorter stream.
+
+\paragraph{What can be optimized separately?}
+On a tree, each prefix becomes a root path. Even with arbitrary linear gates and cancellation, a single set of saved path sums minimizes both the number of exports and the gates needed to compute them at fixed row budgets (Theorems~\ref{th:core} and~\ref{th:dual}). Figure~\ref{fig:certificates} shows the two lower bounds. Section~\ref{sec:dp} lets the row budgets vary. The example explains why the compiler must preserve alternative paths until it has priced their descriptions. Sections~\ref{sec:phrases} and~\ref{sec:batch} study library selection, and Section~\ref{sec:joint} carries partly read phrases across construction choices.
+
+\section{A joint objective and its interfaces}
+For task $i$, a plan $p$ specifies stored data and a program that together implement a linear map $\widehat A_p$. Keep plans in a menu $\mathcal P_i$ that satisfy the error test $D_i(A_i,\widehat A_p)\le\epsilon_i$. The program has one or more instruction streams. Given a library $L$, let $\ell_L(p)$ be the fewest primitive instructions and named calls that spell those streams. Calls cannot cross stream boundaries. For a token cap $K_i$ and a price $\lambda_i$ per token, minimize over allowed libraries
+\[
+ J(L)=\fee(L)+\sum_i\min_{\substack{p\in\mathcal P_i\\ \ell_L(p)\le K_i}}
+        \{c_i(p)+\lambda_i\ell_L(p)\}.                                      \tag{1}
+\]
+Here $\fee(L)$ charges the library once. In Section~1 it pays for the definition, $c_i$ counts gates, $\lambda_i=1$ and the caps are inactive. In Section~9 tokens determine eligibility and $c_i$ counts bytes. The change of objective matters even on a fixed menu.
+
+\paragraph{Accounting.}
+A typical cost is $c_i(p)=a_i B(p)+b_i N_i T_i(p)+c_i^{\rm build}(p)$ for file size $B$ including headers and instructions, work $T_i$ per application, $N_i$ applications and one-time preparation. Use nonnegative prices in common units and nonnegative integer caps. Assume minima are attained. A fallback of fixed cost and empty variable description can ensure feasibility. With expanded instructions in the file, changing the parse alone leaves $B$ unchanged. With linked calls, charge the actual call bits and the distributed dictionary. Search shared across plans needs separate accounting.
+
+\paragraph{Which partial plans can be discarded?}
+Keep the information a continuation can observe. At a given boundary, one partial plan can replace another if their boundary semantics agree, it requires a subset of the names and its resource costs are no larger. This follows by applying each continuation in turn when costs combine monotonically and required sets combine by union. For example, an unfinished call is observable at a grammar join. For arithmetic alone on the trees below, distances to saved sums will suffice.
+
+\input{tree}
+\input{reuse}
+\input{composition}
+\input{evidence}
+\input{related}
+\end{document}
