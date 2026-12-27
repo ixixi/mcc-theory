@@ -5,7 +5,7 @@
 \usepackage{xcolor,fancyhdr,graphicx}
 \definecolor{ink}{HTML}{143556}
 \definecolor{accent}{HTML}{007568}
-\usepackage[colorlinks=true,linkcolor=accent,citecolor=accent,urlcolor=accent,pdfsubject={Preprint v3.3},pdftitle={Optimal Two-Stage Linear Circuits on Trees and Reusable Instruction Libraries}]{hyperref}
+\usepackage[colorlinks=true,linkcolor=accent,citecolor=accent,urlcolor=accent,pdfauthor={Yuri Odagiri},pdfsubject={Preprint v3.3},pdfkeywords={10.5281/zenodo.25686926, CC BY 4.0},pdftitle={Optimal Two-Stage Linear Circuits on Trees and Reusable Instruction Libraries}]{hyperref}
 \pagestyle{fancy}\fancyhf{}
 \fancyhead[L]{\small\sffamily\color{ink}COMPRESSED LINEAR OPERATORS}
 \fancyhead[R]{\small\sffamily\color{accent}THEORY \quad / \quad PREPRINT}
@@ -28,10 +28,16 @@
 \begin{document}
 \thispagestyle{plain}
 \noindent{\color{accent}\sffamily\small\bfseries MATRIX COMPRESSION COMPILER \hfill 27 DECEMBER 2026 \quad / \quad PREPRINT v3.3}\par
-\vspace{9pt}
+\vspace{4pt}
 \noindent{\sffamily\bfseries\color{ink}\fontsize{21}{24}\selectfont Optimal Two-Stage Linear Circuits on Trees\\and Reusable Instruction Libraries\par}
-\vspace{5pt}
-\noindent{\color{accent}\rule{\linewidth}{1.2pt}}\par
+\vspace{2pt}
+\noindent{\sffamily\small
+\href{https://orcid.org/0009-0001-2250-1784}{\textbf{Yuri Odagiri}}\hfill
+\href{https://doi.org/10.5281/zenodo.25686926}{doi:10.5281/zenodo.25686926}\quad
+\href{https://creativecommons.org/licenses/by/4.0/}{CC BY 4.0}}\par
+\nobreak\vspace{3pt}
+{\color{accent}\hrule height 1.2pt}
+\nobreak\vspace{3pt}
 \noindent\lab{Abstract.}
 How many intermediate values should a linear circuit share, and how much work must it do to produce them? For binary matrices with laminar column supports and a common all-one column, we prove a simultaneous min--max theorem over every field. Fix each row's private gate budget and coefficient error budget. A single circuit minimizes both the number of exported values and the number of shared gates. A packing of balls in a rooted tree certifies the first minimum, and a subset of the same packing certifies the second. The circuit uses only path sums and signed corrections, even though the lower bounds allow arbitrary two-input linear gates and cancellation.
 
