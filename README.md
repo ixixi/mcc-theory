@@ -2,6 +2,10 @@
 
 **English** · [日本語](#木上の二段線形回路と再利用命令の共同最適化)
 
+[Yuri Odagiri](https://orcid.org/0009-0001-2250-1784) · 27 December 2026 · [DOI 10.5281/zenodo.25686926](https://doi.org/10.5281/zenodo.25686926)
+
+The [preprint and its LaTeX source](https://zenodo.org/records/25686926) are available under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+
 [Preprint v3.3 (PDF, 17 pages)](paper/main.pdf) · [LaTeX source](paper/main.tex) · [Lean proofs](FORMALIZATION.md) · [Proof audit](PROOF_AUDIT.md) · [Trace analysis](reuselab/README.md)
 
 When a program multiplies a matrix by a vector, several rows can use the same partial sum. A different input requires a fresh sum, but another program can reuse the instructions that compute it.
@@ -91,6 +95,10 @@ Section 10 compares the results with prior work on triangular matrix rigidity, s
 # 木上の二段線形回路と再利用命令の共同最適化
 
 [English](#optimal-two-stage-linear-circuits-on-trees-and-reusable-instruction-libraries) · **日本語**
+
+[Yuri Odagiri](https://orcid.org/0009-0001-2250-1784) · 2026年12月27日 · [DOI 10.5281/zenodo.25686926](https://doi.org/10.5281/zenodo.25686926)
+
+[プレプリントと LaTeX ソース](https://zenodo.org/records/25686926) は [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) で公開している。
 
 [Preprint v3.3（英語PDF・17ページ）](paper/main.pdf) · [LaTeX ソース](paper/main.tex) · [Lean 証明の対応表](FORMALIZATION.md) · [証明監査表](PROOF_AUDIT.md) · [命令列の再解析](reuselab/README.md)
 
