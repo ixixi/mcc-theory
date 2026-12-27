@@ -1,4 +1,4 @@
-# Lean proofs for Draft 3.3
+# Lean proofs for Preprint v3.3
 
 The [article](paper/main.pdf) has ten numbered results. The audit covers 174 public theorems and lemmas in 46 modules. The table links each to the Lean statements that express its mathematical content. For the two algorithmic results, the code proves optimality and bounds on finite sets of candidates. Running times and storage of reconstruction pointers require additional arguments in the paper.
 
