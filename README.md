@@ -4,18 +4,38 @@
 
 [Preprint v3.3 (PDF, 17 pages)](paper/main.pdf) · [LaTeX source](paper/main.tex) · [Lean proofs](FORMALIZATION.md) · [Proof audit](PROOF_AUDIT.md) · [Trace analysis](reuselab/README.md)
 
-Which intermediate values should a circuit save? Which instructions can a program reuse on a different input? This repository contains the preprint, Lean 4 proofs, and reproducible checks for a model that optimizes both decisions together.
+When a program multiplies a matrix by a vector, several rows can use the same partial sum. A different input requires a fresh sum, but another program can reuse the instructions that compute it.
 
-**One more gate cuts the total cost from 28 to 23.** In Section 1, two tasks compute prefix sums on separate inputs. Choosing the fewest gates for each task costs 28 units once we include the instructions. With one extra gate, both tasks can save the sum of the first four terms on their respective inputs and share a single nine-instruction definition. Section 7 shows how to count the call just once even when it spans a grammar boundary. [Check the example in Lean](MCCTheory/Reuse/Intro.lean).
+**We study how a compiler can minimize the combined cost of storing values, performing arithmetic, and describing programs.** This repository contains the preprint, Lean 4 proofs, and reproducible checks.
 
-Two optional supplements cover [bit routing](routing/main.pdf) and [error budgets and file costs](bridge/allocation.pdf). The main paper is self-contained.
+## How one extra subtraction cuts the cost from 28 to 23
+
+Consider two programs with different inputs. A needs the running totals after the first 3, 4, and 5 entries. B needs only the 3-term and 4-term sums of its own input. Each program saves one sum and can use at most one addition or subtraction per output after that.
+
+A saves the sum of the first 4 entries. Subtracting the fourth entry gives the sum of the first 3. Adding the fifth to the saved sum gives the sum of the first 5. B has a choice.
+
+- **Minimize arithmetic.** B saves the sum of the first 3 entries and adds the fourth when needed.
+- **Reuse code.** B saves the sum of the first 4 entries, just as A does. Recovering the shorter sum takes an extra subtraction. Now all 9 instructions of B match the start of A, so both programs can call one shared definition.
+
+In this example, **total cost = arithmetic gates + description tokens**. Each addition or subtraction executed counts as one gate. Writing any instruction costs one token, including a save, read, output, or call.
+
+Each program starts with the first entry, saves once, then reads once and writes once per output. We count the shared definition only once.
+
+| Plan | Gates (A + B) | Tokens | Total |
+| --- | ---: | ---: | ---: |
+| Minimize arithmetic | 5 + 3 = 8 | 12 + 8 = 20 | **28** |
+| Reuse code | 5 + 4 = 9 | 9 in the definition + 2 calls + 3 left in A = 14 | **23** |
+
+The description shrinks by 6 tokens and the arithmetic grows by 1 gate, saving **5 units** overall. [See both programs and the cost proof in Lean](MCCTheory/Reuse/Intro.lean).
 
 ## Main results
 
-1. **Sharing values within a circuit.** Consider a binary matrix with an all-ones column. Assume that any two column supports are nested or disjoint. Its rows can be represented by path sums on a rooted tree. Over any field, a two-stage circuit with arbitrary two-input linear gates can be replaced by path sums and signed corrections. This preserves all bounds on shared values, shared gates, private gates per row, and coefficient mismatches per row, even when the original circuit uses cancellation. With the row budgets fixed, one circuit attains both shared minima. In Figure 1, three rows certify the minimum of three shared values, and two of those rows certify the minimum of six shared gates.
-2. **Reusing instructions across inputs.** For fixed instruction streams, count the gaps between consecutive instructions that at least one available macro spans. Count each gap once. The best parse saves between half that count and the full count in tokens. Allowing a choice of plans changes the problem. With a finite menu and adjustable plan costs, the gain can be any monotone integer-valued function of the library that is zero on the empty set. This is a worst-case result for that model.
-3. **Selecting a library in batches.** Each independently callable name takes one slot. For each task and gain threshold, consider the inclusion-minimal sets of names that reach it within budget. Theorem 6.1 gives a guarantee when the greedy batch size is at least the size of the largest such set. With unfavorable tie-breaking, finite examples attain the bounds both when leftover slots may go unused and when a final smaller batch is chosen optimally.
-4. **Choosing storage, computation, and the library together.** The parser keeps track of partially matched calls while a grammar generates candidate plans. For a fixed task order, the algorithm tracks each name from its first eligible task to its last. The maximum number of simultaneously active names controls the exponential factor. Section 7 gives an exact optimum over the grammar's candidates. Converting an arbitrary circuit to tree form can change its shortest description.
+1. **One circuit can minimize both the number of shared values and the work to compute them.** Consider a binary matrix with an all-ones column. For each column, mark the rows containing a 1. If any two marked sets are nested or disjoint, a tree of partial sums attains both minima over any field, given per-row limits on gates and coefficient mismatches.
+2. **The best program can change when the library changes.** With fixed programs, we can estimate the maximum token savings within a factor of two by counting the distinct gaps between instructions that a library call could span. With a choice of programs, two entries can be useless individually yet enable a cheaper plan together.
+3. **Selecting groups of entries can capture these joint savings.** Suppose each task can keep its full saving from any library within budget using at most *r* of its entries. Set a batch limit of at least *r* and add the best group that fits each round. With one slot per entry, we prove a sharp lower bound on the fraction of optimal savings this achieves.
+4. **An exact algorithm can choose storage, computation, and the library together.** It optimizes over the plans generated by a finite set of rules with no cyclic dependencies. For a fixed task order, it tracks each library entry from its first possible use to its last. The peak number of entries tracked at once determines the exponential factor in the running time.
+
+The main paper is self-contained. Two optional supplements cover [bit routing](routing/main.pdf) and [error budgets and file costs](bridge/allocation.pdf).
 
 ## Lean proofs and verification
 
@@ -74,18 +94,38 @@ Section 10 compares the results with prior work on triangular matrix rigidity, s
 
 [Preprint v3.3（英語PDF・17ページ）](paper/main.pdf) · [LaTeX ソース](paper/main.tex) · [Lean 証明の対応表](FORMALIZATION.md) · [証明監査表](PROOF_AUDIT.md) · [命令列の再解析](reuselab/README.md)
 
-回路の計算途中でどの値を保存するか。別の入力でもどの命令を再利用できるか。この二つを同時に最適化するモデルについて、プレプリント、Lean 4 による証明、検算用のコードを収録した。
+行列とベクトルの積を計算するとき、複数の行で同じ部分和を使えることがある。入力が変われば和は計算し直すが、計算に使う命令列は別のプログラムでも再利用できる。
 
-**ゲートを一つ増やすと、合計費用が28から23に下がる。** 第1節では、二つのタスクが別々の入力で接頭和を計算する。それぞれゲート数が最小の計画を選ぶと、命令の記述を含めた費用は28になる。ゲートを一つ増やすと、各タスクが自分の入力で先頭4項の和を保存でき、9命令からなる一つの定義を共有できる。第7節では、呼出しが文法上の境界をまたいでも1回分だけ課金する方法を示す。[導入例の Lean 証明](MCCTheory/Reuse/Intro.lean) も参照できる。
+**どの値を保存し、どう計算し、どの命令列を共有すれば、全体の費用が最も小さくなるか。** コンパイラがこの三つを同時に決める方法を研究する。 このリポジトリには、プレプリントと Lean 4 による証明、検算用のコードを収録した。
 
-技術補遺は [ビット配線](routing/main.pdf) と [誤差配分とファイルの費用計算](bridge/allocation.pdf) の2本。主論文は単独で読める。
+## 引き算を1回増やすと、なぜ費用が28から23に下がるのか
 
-## 中心となる主張
+プログラム A と B は別々の入力を受け取る。A が求めるのは、先頭3項、4項、5項の和。B が求めるのは、先頭3項と4項の和だ。各プログラムは途中で一つだけ和を保存し、そこから各出力を加減算1回以内で求める。
 
-1. **回路内で計算結果を共有する。** 全行で1となる列があり、任意の2列で1の位置集合が互いに素か包含関係にある二値行列を考える。各行は根付き木の経路和で表せる。任意の体上で、任意の二入力線形ゲートを使う二段回路を、木の経路和と符号付き補正で置き換えられる。元の回路が相殺を利用していても、共有値数、共有ゲート数、各行の専用ゲート数と係数不一致数の上限をすべて守れる。行ごとの上限を固定すると、一つの回路が共有値数と共有ゲート数の最小値を同時に達成する。図1では、3行で共有値数の最小値が3、そのうち2行で共有ゲート数の最小値が6と証明できる。
-2. **別の入力で命令を再利用する。** 命令列を固定し、利用可能なマクロがまたぐ隣接命令間の境界を重複なく数える。最適な分割で節約できるトークン数は、境界数の半分以上、境界数以下になる。複数の計画から選べる場合は事情が変わる。有限個の候補とその費用を指定できるモデルでは、空集合で0となる任意の単調な整数値関数を、ライブラリの選択による利得として実現できる。この結果はモデル上の最悪例に関するものだ。
-3. **ライブラリに加える命令をまとめて選ぶ。** 独立に呼び出せる命令名一つにつき1枠を使う。タスクと目標利得ごとに、予算内で目標を達成する命令名の包含極小集合を考える。貪欲法のバッチサイズがこれらの集合の最大サイズ以上なら、定理6.1の保証が成り立つ。同点時に不利な選択を許すと、余りの枠を使わない場合にも、最後に残った枠で最良の組を選ぶ場合にも、保証に等号が成立する有限例がある。
-4. **格納方法、計算手順、ライブラリを同時に選ぶ。** 文法で計画の候補を生成しながら、パーサが照合途中の呼出しを追跡する。タスクの順序を固定し、各命令名を最初に利用できるタスクから最後に利用できるタスクまで追跡する。同時に追跡する命令名の最大数が計算量の指数部分を決める。第7節はその文法が生成する候補全体での厳密解を与える。任意の回路を木の形に変換すると、最短の記述長は変わり得る。
+A は先頭4項の和を保存する。そこから第4項を引けば先頭3項の和が、保存した和に第5項を足せば先頭5項の和が得られる。B には次の二つの選択肢がある。
+
+- **計算を減らす。** B は先頭3項の和を保存し、必要なときに第4項を足す。
+- **命令列を共有する。** B も先頭4項の和を保存する。先頭3項の和を求めるために引き算が1回増える。すると B の全9命令が A の冒頭と一致し、両方から一つの共通定義を呼び出せる。
+
+この例では **合計費用＝ゲート数＋記述トークン数** とする。実行する加減算1回を1ゲート、書き記す命令一つを1トークンと数える。加減算、保存、読出し、出力、呼出しはどれも1命令だ。
+
+各プログラムは先頭の値から始め、和を1回保存し、出力ごとに1回読み出して1回書く。共通定義はライブラリに一度だけ書く。
+
+| 計画 | ゲート数（A + B） | 記述トークン数 | 合計 |
+| --- | ---: | ---: | ---: |
+| 計算を減らす | 5 + 3 = 8 | 12 + 8 = 20 | **28** |
+| 命令列を共有する | 5 + 4 = 9 | 定義9 + 呼出し2 + A の残り3 = 14 | **23** |
+
+記述が6トークン減り、計算が1ゲート増える。差し引き **5単位の節約** になる。[両プログラムの命令列と費用の Lean 証明](MCCTheory/Reuse/Intro.lean) で内訳を確認できる。
+
+## 主な結果
+
+1. **一つの回路で、共有する値の数と、その計算に使うゲート数を同時に最小化できる。** すべての成分が1の列を持つ二値行列を考える。列ごとに1のある行を集めた集合が、どの2列でも互いに素か包含関係にあるとする。行ごとのゲート数と係数の不一致数に上限を設けても、木に沿って部分和を計算する回路が、どの体でも両方の最小値を達成する。
+2. **ライブラリが変わると、最適なプログラムも変わり得る。** プログラムを固定すれば、呼出しでまとめられる命令の境目を重複なく数えることで、最大節約量を2倍以内の精度で見積もれる。プログラムも選べる場合は、単独では役に立たない二つの命令列がそろって初めて、費用を下げられることがある。
+3. **命令列をまとめて選ぶと、組み合わせの効果を取り込める。** 予算内のどのライブラリでも、タスクごとに *r* 個以内の命令列を残せば、そのタスクの節約量を保てるとする。1枠に1命令列を登録し、一度に選べる個数の上限を *r* 以上に設定する。毎回その範囲で最も有利な組を追加すると、最適な節約量の何割まで保証できるかを、下限に達する例とともに示した。
+4. **格納方法、計算手順、ライブラリを一緒に選んで厳密な最適解を求められる。** 互いの依存関係に循環がない有限個の規則で、プログラムの候補を組み立てる。タスクの順序を固定し、各命令列を最初に利用できるタスクから最後に利用できるタスクまで追跡する。同時に追跡する命令列の最大数が計算時間の指数部分を決める。
+
+主論文は単独で読める。技術補遺では [ビット配線](routing/main.pdf) と [誤差配分とファイルの費用計算](bridge/allocation.pdf) を扱う。
 
 ## Lean 証明と検証範囲
 
