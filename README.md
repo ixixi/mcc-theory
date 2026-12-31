@@ -12,6 +12,10 @@ The [preprint and its LaTeX source](https://zenodo.org/records/25686926) are ava
 
 Now run two programs on different inputs. A partial sum has to be computed afresh, but the instructions that produce it can be stored once. In the opening example of the [main paper](paper/main.pdf), doing **one more subtraction** brings the combined cost of arithmetic and code down from **28 to 23**. How should a compiler choose its programs and its library together?
 
+**Lean 4 formalization (partial).** The [proof map](FORMALIZATION.md) identifies the conclusions proved for each of the main paper’s ten numbered results. For the two algorithms, Lean proves optimality and bounds the numbers of states and candidates. The paper gives the [running time analyses and reconstruction procedures](FORMALIZATION.md#scope-outside-the-formal-statements). The two supplements are outside the formalization.
+
+Within this scope, no external theorem is assumed without proof. The [audit](checks/Verify.lean) covers **174 public theorems and lemmas in 46 modules** and their transitive dependencies. It reports no axioms beyond `propext`, `Classical.choice` and `Quot.sound`.
+
 ## How one extra subtraction cuts the cost from 28 to 23
 
 Consider two programs with different inputs. A needs the running totals after the first 3, 4, and 5 entries. B needs only the 3-term and 4-term sums of its own input. Each program saves one sum and can use at most one addition or subtraction per output after that.
@@ -48,11 +52,9 @@ The main paper is self-contained. The supplements follow a compressed matrix fro
 
 ## Lean proofs and verification
 
-The Lean 4 formalization is partial. The [proof map](FORMALIZATION.md) identifies the statements verified for each of the main paper’s 10 numbered results. The proofs use mathlib and assume no unproved external theorem. The audit of **174 public theorems and lemmas in 46 modules** reports no axioms beyond `propext`, `Classical.choice` and `Quot.sound`.
+In [Theorem 3.5](MCCTheory/Circuit/Dual.lean), the same centers and witnesses for both minima work over every field. For Proposition 4.1, Lean [constructs local tables](MCCTheory/Tree/DPOffers.lean) satisfying the hypotheses of the [optimality proof](MCCTheory/Tree/DPCorrect.lean). For Theorem 7.1, it proves that a [library and task derivations](MCCTheory/Grammar/Joint.lean) attain the joint minimum.
 
-In [Theorem 3.5](MCCTheory/Circuit/Dual.lean), the same centers and witnesses for both minima work over every field. Lean also verifies the [probability bound in Section 8](MCCTheory/Evidence/Policy.lean). For Proposition 4.1 and Theorem 7.1, Lean proves optimality and bounds the numbers of states and candidates.
-
-The [arguments left to the paper](FORMALIZATION.md#scope-outside-the-formal-statements) include running times, reconstruction procedures and the specific encoding of the tree. The finite checks, recorded traces and both supplements are outside the Lean audit.
+Lean proves the [probability bound in Section 8](MCCTheory/Evidence/Policy.lean) for a fixed prefix-free code. Each policy requires independent observations in $[0,1]$ with a common mean. The specific tree encoding, the separate finite checks and the recorded traces are outside the Lean audit.
 
 The repository pins Lean 4.37.1 and mathlib in `lean-toolchain`, `lakefile.toml`, and `lake-manifest.json`. Run the following from the repository root.
 
@@ -113,6 +115,10 @@ Section 10 compares the results with prior work on triangular matrix rigidity, s
 
 次に、別々の入力を受け取る二つのプログラムを考えよう。部分和は計算し直しても、その命令列は一度書けば両方で使える。[主論文](paper/main.pdf) の冒頭では、**引き算を1回増やす**と、計算と記述の合計費用が **28から23** に下がる。コンパイラはプログラムと共通ライブラリをどう組み合わせればよいのか。
 
+**Lean 4 による部分形式化。** 主論文の番号付き10命題について、どの結論まで証明したかを[対応表](FORMALIZATION.md)に記した。二つのアルゴリズムについては最適性と状態数・候補数の上界を証明し、実行時間の解析と解の復元手順は[紙面で扱う](FORMALIZATION.md#scope-outside-the-formal-statements)。補遺2本は形式化の対象外である。
+
+この範囲では、外部定理を未証明のまま仮定していない。[公理検査](checks/Verify.lean)では **46モジュールの公開定理・補題174件** について推移的な依存先までたどり、`propext`、`Classical.choice`、`Quot.sound` 以外の公理に依存しないことを確認した。
+
 ## 引き算を1回増やすと、なぜ費用が28から23に下がるのか
 
 プログラム A と B は別々の入力を受け取る。A が求めるのは、先頭3項、4項、5項の和。B が求めるのは、先頭3項と4項の和だ。各プログラムは途中で一つだけ和を保存し、そこから各出力を加減算1回以内で求める。
@@ -149,11 +155,9 @@ A は先頭4項の和を保存する。そこから第4項を引けば先頭3項
 
 ## Lean 証明と検証範囲
 
-Lean 4 で形式化したのは主論文の一部である。[証明の対応表](FORMALIZATION.md) に番号付き10命題ごとの検証範囲を記した。この範囲では mathlib の証明を使い、外部定理を未証明のまま仮定していない。**46モジュールの公開定理・補題174件** を検査し、`propext`、`Classical.choice`、`Quot.sound` 以外の公理に依存しないことを確認した。
+[定理3.5](MCCTheory/Circuit/Dual.lean) では、同じ中心集合と二つの最小値を示す証拠が、どの体でも使える。命題4.1では、[最適性の証明](MCCTheory/Tree/DPCorrect.lean)で仮定する仕様を満たす[局所表を構成した](MCCTheory/Tree/DPOffers.lean)。定理7.1では、[ライブラリと各タスクの導出](MCCTheory/Grammar/Joint.lean)が共同最適値を達成することを証明した。
 
-[定理3.5](MCCTheory/Circuit/Dual.lean) では、同じ中心集合と二つの最小値を示す証拠が、どの体でも使える。[第8節の確率評価](MCCTheory/Evidence/Policy.lean) も Lean で証明した。命題4.1と定理7.1では、最適値の達成と状態数・候補数の上界を Lean で証明した。
-
-実行時間の解析、解の復元手順、木の具体的な符号化などは [紙面で扱う議論](FORMALIZATION.md#scope-outside-the-formal-statements) に含まれる。有限検算、記録済み命令列の再解析、補遺2本は Lean の検査対象外である。
+[第8節の確率評価](MCCTheory/Evidence/Policy.lean)は、接頭語自由な符号を固定して Lean で証明した。各方策について、観測値は $[0,1]$ に入り、互いに独立で同じ平均をもつと仮定する。木の具体的な符号化、別途行う有限検算、記録済み命令列の再解析は Lean の検査対象外である。
 
 Lean 4.37.1 と mathlib の版は `lean-toolchain`、`lakefile.toml`、`lake-manifest.json` で固定している。リポジトリのルートで次を実行する。
 
