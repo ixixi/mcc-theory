@@ -48,9 +48,11 @@ The main paper is self-contained. The supplements follow a compressed matrix fro
 
 ## Lean proofs and verification
 
-The [proof map](FORMALIZATION.md) covers all 10 numbered results. The audit checks **174 public theorems and lemmas in 46 modules**. In [Theorem 3.5](MCCTheory/Circuit/Dual.lean), the same centers and witnesses for both minima work over every field. Lean also verifies the [probability bound in Section 8](MCCTheory/Evidence/Policy.lean).
+The Lean 4 formalization is partial. The [proof map](FORMALIZATION.md) identifies the statements verified for each of the main paper’s 10 numbered results. The proofs use mathlib and assume no unproved external theorem. The audit of **174 public theorems and lemmas in 46 modules** reports no axioms beyond `propext`, `Classical.choice` and `Quot.sound`.
 
-For Proposition 4.1 and Theorem 7.1, Lean proves optimality and bounds the numbers of states and candidates. The paper gives the running-time arguments, reconstruction procedures, and the specific encoding of the tree.
+In [Theorem 3.5](MCCTheory/Circuit/Dual.lean), the same centers and witnesses for both minima work over every field. Lean also verifies the [probability bound in Section 8](MCCTheory/Evidence/Policy.lean). For Proposition 4.1 and Theorem 7.1, Lean proves optimality and bounds the numbers of states and candidates.
+
+The [arguments left to the paper](FORMALIZATION.md#scope-outside-the-formal-statements) include running times, reconstruction procedures and the specific encoding of the tree. The finite checks, recorded traces and both supplements are outside the Lean audit.
 
 The repository pins Lean 4.37.1 and mathlib in `lean-toolchain`, `lakefile.toml`, and `lake-manifest.json`. Run the following from the repository root.
 
@@ -147,9 +149,11 @@ A は先頭4項の和を保存する。そこから第4項を引けば先頭3項
 
 ## Lean 証明と検証範囲
 
-[証明の対応表](FORMALIZATION.md) は本文の番号付き10命題すべてを扱う。検査対象は **46モジュールの公開定理・補題174件**。[定理3.5](MCCTheory/Circuit/Dual.lean) では、同じ中心集合と二つの最小値を示す証拠が、どの体でも使える。[第8節の確率評価](MCCTheory/Evidence/Policy.lean) も Lean で証明した。
+Lean 4 で形式化したのは主論文の一部である。[証明の対応表](FORMALIZATION.md) に番号付き10命題ごとの検証範囲を記した。この範囲では mathlib の証明を使い、外部定理を未証明のまま仮定していない。**46モジュールの公開定理・補題174件** を検査し、`propext`、`Classical.choice`、`Quot.sound` 以外の公理に依存しないことを確認した。
 
-命題4.1と定理7.1では、最適値の達成と状態数・候補数の上界を Lean で証明した。実行時間の解析、解の復元手順、木の具体的な符号化は論文で説明している。
+[定理3.5](MCCTheory/Circuit/Dual.lean) では、同じ中心集合と二つの最小値を示す証拠が、どの体でも使える。[第8節の確率評価](MCCTheory/Evidence/Policy.lean) も Lean で証明した。命題4.1と定理7.1では、最適値の達成と状態数・候補数の上界を Lean で証明した。
+
+実行時間の解析、解の復元手順、木の具体的な符号化などは [紙面で扱う議論](FORMALIZATION.md#scope-outside-the-formal-statements) に含まれる。有限検算、記録済み命令列の再解析、補遺2本は Lean の検査対象外である。
 
 Lean 4.37.1 と mathlib の版は `lean-toolchain`、`lakefile.toml`、`lake-manifest.json` で固定している。リポジトリのルートで次を実行する。
 
